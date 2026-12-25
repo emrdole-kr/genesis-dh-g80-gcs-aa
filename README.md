@@ -10,14 +10,14 @@ Open-source, **DMCA-safe** persistent overlay installer, native C HUD/cluster br
 
 ---
 
-## 주요 기능 (Release `v1.2.0`)
+## 주요 기능 (Release `v1.2.1`)
 
 - **Windows 1-Click GUI 빌더 (`GenesisDH_Builder.exe` — WSL/터미널 불필요)**
   - 순수 Python 기반 LGU RSA+AES 복호화 + Partclone v1 + 읽기 전용 Ext4 파서 (`tools/native_extractor.py`)
   - **임시 3.2 GB 이미지 미생성**, **WSL·Linux·관리자 권한 불필요**, 약 **20초** 만에 20/20 MD5 검증 SD 카드 패키지 생성
   - GitHub Actions CI가 `libaa_hud_bridge.so`, `libnavi_tbt_guard.so`(오픈소스 MIT)와 `GenesisDH_Builder.exe`를 자동 빌드·테스트·배포
 - **Android Auto 화면 크기(DPI) 조절 (`v49` 신기능)**
-  - `VideoSink::addSupportedConfiguration` 런타임 후킹으로 **100~260 DPI** 자유 조절 (`160` 추천: Coolwalk 넓은 분할화면, `240`: 순정 기본)
+  - `VideoSink::addSupportedConfiguration` 런타임 후킹으로 **100~260 DPI** 자유 조절 (`190`: 패치 기본값·추천, `240`: 순정 기본값, `160`: Coolwalk 넓은 분할화면)
   - GUI에서 프리셋 선택 가능, **설치 후에도 SD 카드 최상위 `AA_DPI.txt` 숫자만 바꾸면 재설치 없이 즉시 반영**
 - **G80 2018 GCS (`DHPE.KOR.SOP.03.057`) UI 이식**
   - 홈 메뉴, 설정, 블루투스 전화, 대기화면(GCS 로고), 상단 상태바, G80 2018 전자매뉴얼
@@ -73,10 +73,10 @@ genesis-dh-g80-gcs-aa/
 
 1. 현대자동차 내비게이션 업데이터로 `GENESIS_G80_2018_DIS_GCS` 폴더를 다운로드합니다.
 2. [GitHub Releases](https://github.com/emrdole-kr/genesis-dh-g80-gcs-aa/releases/latest)에서 **`GenesisDH_Builder.exe`** 를 내려받아 실행합니다.
-3. `GENESIS_G80_2018_DIS_GCS` 폴더 선택 → **Android Auto DPI 프리셋 선택** (기본 추천: `160`) → **[SD 카드 패키지 생성]** 클릭.
+3. `GENESIS_G80_2018_DIS_GCS` 폴더 선택 → **Android Auto DPI 프리셋 선택** (기본: `190` 패치 기본값) → **[SD 카드 패키지 생성]** 클릭.
 4. 약 **20초** 후 `sd_output\` 폴더에 **20/20 MD5 검증**이 완료된 SD 카드 파일이 생성됩니다.
 
-*(Python 소스에서 직접 실행하려면 `pip install cryptography` 후 `python tools/gui_builder.py` 또는 `python tools/build_sd_native.py --g80-dir <경로> --bridge-dir <브릿지폴더> --aa-dpi 160`을 실행하세요.)*
+*(Python 소스에서 직접 실행하려면 `pip install cryptography` 후 `python tools/gui_builder.py` 또는 `python tools/build_sd_native.py --g80-dir <경로> --bridge-dir <브릿지폴더> --aa-dpi 190`을 실행하세요.)*
 
 ### 방법 2: Linux / WSL2 CLI (소스에서 브릿지까지 직접 컴파일)
 
@@ -86,7 +86,7 @@ sudo apt install -y partclone e2fsprogs gcc-multilib libc6-i386 dash file binuti
 # (선택) 실제 32비트 libdbus-1 단위 테스트:
 sudo apt install -y libdbus-1-3:i386
 
-./tools/build_sd_package.sh /path/to/GENESIS_G80_2018_DIS_GCS ./sd_output --aa-dpi 160
+./tools/build_sd_package.sh /path/to/GENESIS_G80_2018_DIS_GCS ./sd_output --aa-dpi 190
 ```
 
 빌더는 다음 과정을 자동으로 수행합니다:
@@ -102,13 +102,15 @@ sudo apt install -y libdbus-1-3:i386
 
 | DPI 값 | 특징 |
 | :--- | :--- |
-| `240` | 순정 기본 (큰 아이콘/글씨) |
-| `180~200` | 약간 넓게 |
-| **`160` (추천)** | Coolwalk 넓은 분할화면 |
+| `240` | **순정 기본값** (큰 아이콘/글씨 — `AA_DPI.txt`에 `240` 지정) |
+| `200` | 약간 넓게 |
+| **`190` (패치 기본값)** | `liblinux-head-unit_v21.so` 패치 기본값 (`0xe72e: 0xf0 -> 0xbe`, 별도 파일 불필요) |
+| `180` | 쾌적 |
+| `160` | Coolwalk 넓은 분할화면 |
 | `120~140` | 초광역 (작은 글씨, 정보량 최대) |
 
-- **빌드 시**: GUI 드롭다운 또는 CLI `--aa-dpi 160` 지정 → `AA_DPI.txt` 자동 포함
-- **설치 후 변경 (재설치 불필요)**: SD 카드 최상위에 `AA_DPI.txt` 파일을 만들고 원하는 숫자(`100`~`260`) 한 줄만 저장한 뒤 안드로이드 오토를 다시 연결하면 즉시 적용됩니다. (`AA_DPI.txt`를 지우거나 `default`를 적으면 순정 `240`으로 복귀)
+- **빌드 시**: GUI 드롭다운 또는 CLI `--aa-dpi <값>` 지정 (패치 기본값 `190` 외 값 선택 시 `AA_DPI.txt` 자동 생성)
+- **설치 후 변경 (재설치 불필요)**: SD 카드 최상위에 `AA_DPI.txt` 파일을 만들고 원하는 숫자(`100`~`260`) 한 줄만 저장한 뒤 안드로이드 오토를 다시 연결하면 즉시 적용됩니다. (`AA_DPI.txt`를 지우거나 `default`를 적으면 패치 기본값 `190`으로 복귀, 순정 값으로 돌리려면 `240` 입력)
 
 ---
 

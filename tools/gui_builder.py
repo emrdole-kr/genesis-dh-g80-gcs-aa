@@ -24,13 +24,14 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from build_sd_native import run_build  # noqa: E402
 
-APP_TITLE = "Genesis DH → G80 2018 GCS + Android Auto SD Builder (v1.2.0)"
+APP_TITLE = "Genesis DH → G80 2018 GCS + Android Auto SD Builder (v1.2.1)"
 
 DPI_PRESETS: list[tuple[str, int | None]] = [
-    ("240 (순정 기본 — 큰 아이콘)", None),
+    ("190 (패치 기본값 — 추천)", None),
+    ("240 (순정 기본값 — 큰 아이콘)", 240),
     ("200 (약간 넓게)", 200),
     ("180 (쾌적)", 180),
-    ("160 (추천 — Coolwalk 넓은 분할화면)", 160),
+    ("160 (Coolwalk 넓은 분할화면)", 160),
     ("140 (더 넓게)", 140),
     ("120 (초광역 — 작은 글씨)", 120),
     ("직접 입력 (100~260)", -1),
@@ -66,8 +67,8 @@ class BuilderApp(tk.Tk):
         self.g80_var = tk.StringVar()
         self.out_var = tk.StringVar(value=str(default_out))
         self.status_var = tk.StringVar(value="공식 GENESIS_G80_2018_DIS_GCS 폴더를 선택해 주세요.")
-        self.dpi_label_var = tk.StringVar(value=DPI_PRESETS[3][0])  # Default: 160 recommended
-        self.custom_dpi_var = tk.StringVar(value="160")
+        self.dpi_label_var = tk.StringVar(value=DPI_PRESETS[0][0])  # Default: 190 patch default
+        self.custom_dpi_var = tk.StringVar(value="190")
         self.g80_check_var = tk.StringVar(value="")
 
         self._build_ui()

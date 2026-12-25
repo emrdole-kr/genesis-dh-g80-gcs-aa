@@ -1,5 +1,11 @@
 # 변경 이력 (Changelog)
 
+## v1.2.1 (DPI 프리셋·기본값 정합화)
+
+- `liblinux-head-unit_v21.so` 실제 패치 값(`0xe72e: 0xf0 -> 0xbe`, 1280×720)에 맞춰 **`190`을 패치 기본값(추천)** 으로 명시하고 기본 선택값 변경 (`AA_DPI.txt` 미생성)
+- **`240`을 순정 기본값 프리셋**으로 명시 (`AA_DPI.txt`에 `240` 생성 → 런타임 오버라이드 `190 → 240`)
+- `HOW_TO_INSTALL.txt`, `README.md`, `docs/ARCHITECTURE.md`, `--aa-dpi` 도움말 동기화
+
 ## v1.2.0 (Windows 네이티브 1-Click GUI 빌더 + Android Auto DPI 조절 + GitHub Actions CI)
 
 - **WSL·터미널·관리자 권한 불필요 Windows 1-Click GUI 빌더 (`tools/gui_builder.py` / `GenesisDH_Builder.exe`)**

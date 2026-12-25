@@ -645,7 +645,7 @@ def main() -> int:
     parser.add_argument(
         "--aa-dpi",
         default=None,
-        help="Optional Android Auto DPI override (100-260, or 'default' for stock 240)",
+        help="Optional Android Auto DPI override (100-260, or 'default' for patch default 190; use 240 for OEM stock)",
     )
     args = parser.parse_args()
 

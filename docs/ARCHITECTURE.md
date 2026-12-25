@@ -44,7 +44,7 @@
   - `CAndroidAutoInterface::stopProjection()`은 홈/지도/후방카메라 등 AA 화면 이탈 시에도 `hideProjection()`만 호출하므로 후킹에서 제외했습니다.
   - 실제 세션 종료 경로인 `deinitProjection()`, `CAndroidAutoMain::shutdown()`, `GalReceiver::shutdown()`만 후킹하여 화면 전환 시 HUD/미디어/트랙 번호가 지워지지 않고, IGN OFF/케이블 분리 시에만 깔끔하게 초기화됩니다.
 - **Android Auto DPI 조절 (`v49`)**
-  - `VideoSink::addSupportedConfiguration(int, int, int, int, int)`를 후킹해 `/tmp/aa_dpi_override.txt`, `/navi/AA_DPI.txt`, `/usr_data/dh_gcs_v1/aa_dpi.conf` 순서로 `100`~`260` 범위 값을 읽어 `density` 인자를 덮어씁니다. (미설정 또는 범위 외 값은 순정 값 유지)
+  - `VideoSink::addSupportedConfiguration(int, int, int, int, int)`를 후킹해 `/tmp/aa_dpi_override.txt`, `/navi/AA_DPI.txt`, `/usr_data/dh_gcs_v1/aa_dpi.conf` 순서로 `100`~`260` 범위 값을 읽어 `density` 인자를 덮어씁니다. (미설정 또는 범위 외 값은 `liblinux-head-unit_v21.so` 패치 기본값 `190` 유지; 순정 값은 `240`)
 - **미디어 → 계기판 iPod 모드**
   - `곡명 - 아티스트` 조합, 실시간 재생 위치 동기화, 트랙 히스토리/이전곡 지원
   - 클러스터 ROM 폰트에서 지원되는 BMP 기호(`×`, `♡`, `˚`, `ö`, `ü`, `「」` 등) 허용, 미지원 CJK/일본어/이모지가 포함된 필드는 제외, 모두 제외되면 `Android Auto 미디어` 표시

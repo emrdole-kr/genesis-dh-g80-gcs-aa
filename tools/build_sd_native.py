@@ -334,10 +334,10 @@ def render_install_scripts(
     dpi_note = (
         f"Current AA DPI setting: {aa_dpi} (saved in AA_DPI.txt)\n"
         if aa_dpi is not None
-        else "Current AA DPI setting: Stock default (240)\n"
+        else "Current AA DPI setting: Patch default (190; OEM stock is 240)\n"
     )
     (out_dir / "HOW_TO_INSTALL.txt").write_text(
-        "Genesis DH (DIS 2.0) -> G80 2018 GCS + Android Auto (v1.2.0)\n"
+        "Genesis DH (DIS 2.0) -> G80 2018 GCS + Android Auto (v1.2.1)\n"
         "=============================================================\n"
         + dpi_note
         + "\n"
@@ -351,7 +351,7 @@ def render_install_scripts(
         "\n"
         "Change Android Auto DPI anytime (no reinstall needed):\n"
         "  Edit AA_DPI.txt on SD card root to a number between 100 and 260\n"
-        "  (recommended: 160 for Coolwalk wide layout, 240 = stock).\n"
+        "  (patch default: 190, OEM stock: 240, wide Coolwalk: 160).\n"
         "\n"
         "Emergency recovery (empty file on SD card root):\n"
         "  - DISABLE_GCS   : Temporarily boot pure stock DH\n"
@@ -540,7 +540,7 @@ def main() -> int:
     parser.add_argument("--g80-dir", required=True, type=Path, help="Path to GENESIS_G80_2018_DIS_GCS folder")
     parser.add_argument("--output-dir", type=Path, default=Path("./sd_output"), help="Output folder")
     parser.add_argument("--bridge-dir", type=Path, default=None, help="Directory with libaa_hud_bridge.so & libnavi_tbt_guard.so")
-    parser.add_argument("--aa-dpi", default=None, help="Android Auto DPI (100-260, or 'default' for stock 240)")
+    parser.add_argument("--aa-dpi", default=None, help="Android Auto DPI (100-260, or 'default' for patch default 190; use 240 for OEM stock)")
     args = parser.parse_args()
 
     try:
