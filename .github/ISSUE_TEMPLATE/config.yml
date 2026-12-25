@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "📖 설치 및 사용 가이드 (README)"
+    url: https://github.com/emrdole-kr/genesis-dh-g80-gcs-aa#readme
+    about: "Windows 1-Click 빌더 사용법, Android Auto DPI 조절, 설치/업그레이드 방법"
+  - name: "📋 알려진 이슈 먼저 확인 (KNOWN_ISSUES)"
+    url: https://github.com/emrdole-kr/genesis-dh-g80-gcs-aa/blob/main/docs/KNOWN_ISSUES.md
+    about: "이미 파악된 이슈 및 하드웨어 제약 사항 (BIOS 로고, KS X 1001 폰트 등)"
+  - name: "🛟 비상 복구 및 1-Click 완전 삭제 가이드"
+    url: https://github.com/emrdole-kr/genesis-dh-g80-gcs-aa/blob/main/docs/SAFETY_AND_RECOVERY.md
+    about: "DISABLE_GCS / UNINSTALL_GCS / 3-Strike Watchdog 사용법"

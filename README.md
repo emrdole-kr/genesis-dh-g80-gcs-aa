@@ -10,7 +10,7 @@ Open-source, **DMCA-safe** persistent overlay installer, native C HUD/cluster br
 
 ---
 
-## 주요 기능 (Release `v1.2.1`)
+## 주요 기능 (Release `v1.2.2`)
 
 - **Windows 1-Click GUI 빌더 (`GenesisDH_Builder.exe` — WSL/터미널 불필요)**
   - 순수 Python 기반 LGU RSA+AES 복호화 + Partclone v1 + 읽기 전용 Ext4 파서 (`tools/native_extractor.py`)
@@ -143,6 +143,15 @@ SD 카드 최상위에 빈 파일을 넣고 재부팅(또는 리셋)하면 화�
 | `GCS_DIAG` | 콜드부팅 진단 스냅샷을 `proj_logs/v1_cold_boot_diag.txt`에 저장 |
 
 자세한 내용은 [docs/SAFETY_AND_RECOVERY.md](docs/SAFETY_AND_RECOVERY.md)를 참고하세요.
+
+---
+
+## 버그 제보 방법
+
+1. `GenesisDH_Builder.exe`에서 **`[SD에 GCS_DIAG 만들기]`** 를 누릅니다 (또는 SD 카드 최상위에 빈 파일 `GCS_DIAG` 생성).
+2. 차량에서 평소처럼 주행하며 증상을 재현합니다. *(부팅 +35초 스냅샷 + 30초마다 주행 로그 자동 백업, `GCS_DIAG` 없으면 SD 쓰기 0회)*
+3. SD 카드를 PC에 꽂고 **`[버그 로그 묶기 (.zip)]`** 를 눌러 `bug_report_*.zip`을 생성합니다. *(전화번호 자동 마스킹)*
+4. **`[GitHub 버그 제보 열기]`** → `🐛 버그 제보` 선택 → 양식 작성 및 `.zip` 파일 드래그 앤 드롭.
 
 ---
 

@@ -337,7 +337,7 @@ def render_install_scripts(
         else "Current AA DPI setting: Patch default (190; OEM stock is 240)\n"
     )
     (out_dir / "HOW_TO_INSTALL.txt").write_text(
-        "Genesis DH (DIS 2.0) -> G80 2018 GCS + Android Auto (v1.2.1)\n"
+        "Genesis DH (DIS 2.0) -> G80 2018 GCS + Android Auto (v1.2.2)\n"
         "=============================================================\n"
         + dpi_note
         + "\n"

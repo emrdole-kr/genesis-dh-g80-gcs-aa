@@ -1,5 +1,17 @@
 # 변경 이력 (Changelog)
 
+## v1.2.2 (버그 제보 양식 + 주행 중 진단 로그 수집 + GUI 로그 묶기)
+
+- **GitHub Issue Forms (`.github/ISSUE_TEMPLATE/`) 추가**
+  - `bug_report.yml`: 증상 분류, 버전/DPI, 차량/오디오/HUD, 스마트폰/내비 앱, 재현 절차, `.zip`/사진 첨부란, 확인 체크리스트
+  - `feature_or_question.yml`: 기능 제안 및 사용법/DPI 질문 양식
+  - `config.yml`: README / `KNOWN_ISSUES.md` / 복구 가이드 바로가기
+- **차량 주행 중 `GCS_DIAG` 라이브 로그 백업 (`installer/post_boot_v1.sh`)**
+  - `GCS_DIAG` 마커가 있을 때만 부팅 +35초 스냅샷(활성 `AA_DPI` 포함) + **30초마다** `proj_logs/live_diag/` 백업 후 즉시 `ro` 리마운트 (`GCS_DIAG` 없으면 SD 쓰기 0회)
+- **1-Click 버그 로그 묶기 (`tools/collect_logs.py` + `tools/gui_builder.py`)**
+  - GUI에 `[SD에 GCS_DIAG 만들기]`, `[버그 로그 묶기 (.zip)]`, `[GitHub 버그 제보 열기]` 버튼 추가
+  - 진단 로그·마커 요약만 수집(OEM 바이너리/맵 제외), 한국 휴대폰 번호 패턴 자동 마스킹, 파일당 1 MB 상한
+
 ## v1.2.1 (DPI 프리셋·기본값 정합화)
 
 - `liblinux-head-unit_v21.so` 실제 패치 값(`0xe72e: 0xf0 -> 0xbe`, 1280×720)에 맞춰 **`190`을 패치 기본값(추천)** 으로 명시하고 기본 선택값 변경 (`AA_DPI.txt` 미생성)

@@ -34,12 +34,14 @@
 5. **Step 4**: `boot_hook.sh`, `post_boot.sh`, `AppProjection` 래퍼, `AppNavi.wrap`에 `/bin/dash -n` 문법 검사
 6. **Step 5**: `/etc/rc.d/rc.sysinit`을 `.dh_orig`로 원본 백업(MD5 일치 확인) → 후보 파일 `dash -n` 검사 → 원자적 `mv` → 즉시 `mount -o remount,ro /`
 
-## 4. 콜드부팅 진단 로그 수집 (`GCS_DIAG`)
-SD 카드 최상위에 빈 파일 `GCS_DIAG`를 넣고 부팅하면, 부팅 후 약 35초 시점에 `proj_logs/v1_cold_boot_diag.txt` 파일에 다음 정보가 저장됩니다.
-- Watchdog 카운터, `/etc/version.txt`, `FreezeFB` 설정, 바인드 마운트 상태
-- 주요 프로세스 우선순위(`ni`) 및 실행 상태
-- `.real/AppProjection`, `libaa_hud_bridge.so`, `libnavi_tbt_guard.so`, `navi_real/AppNavi` MD5
-- 브릿지/가드 로그 앞 25줄 및 `AppStandBy`/`AppCamera` 로고 로그
+## 4. 콜드부팅 및 주행 진단 로그 수집 (`GCS_DIAG`)
+평소 주행 중에는 SD 카드 수명 보호를 위해 로그를 SD 카드에 쓰지 않습니다(`ro` 유지). 버그를 재현할 때만 SD 카드 최상위에 빈 파일 `GCS_DIAG`를 넣고 주행하면:
+1. 부팅 후 약 +35초 시점에 `proj_logs/v1_cold_boot_diag.txt` 저장:
+   - Watchdog 카운터, `/etc/version.txt`, 활성 `AA_DPI` 설정, `FreezeFB`, 바인드 마운트, 프로세스 우선순위(`ni`)
+   - `.real/AppProjection`, `libaa_hud_bridge.so`, `libnavi_tbt_guard.so`, `navi_real/AppNavi` MD5 및 로그 앞 25줄
+2. 이후 **30초마다(최대 20분)** 변경분이 있거나 2분마다 `proj_logs/live_diag/`에 자동 백업 후 즉시 `ro` 리마운트:
+   - `aa_hud_bridge.log` (최대 256 KB), `navi_tbt_guard.log` (최대 128 KB), `dmesg_tail.txt`, `system_filtered.log`, `state.txt`
+3. PC에서 `GenesisDH_Builder.exe`의 **`[버그 로그 묶기 (.zip)]`** 버튼으로 `bug_report_*.zip` 생성 후 [GitHub Issues](https://github.com/emrdole-kr/genesis-dh-g80-gcs-aa/issues/new/choose)에 첨부하세요. *(전화번호 자동 마스킹, 문제 해결 후 `GCS_DIAG` 파일을 삭제하면 SD 쓰기 중단)*
 
 ## 5. 콜드부팅 블루링크 로고가 유지되는 이유
 실차 진단(`v1_cold_boot_diag.txt`) 결과, Xorg 초기화 완료 직후 41ms 만에 주의문 화면(`EVT_AGREE_SHOW_OSD`)이 표시됩니다. 부팅 초기(0~21초)의 블루링크 로고는 **2014 DH SPI Flash BIOS**에 구워져 있으며(`Quickboot=1` + `SeamlessModeset=1`), Zero-Brick 원칙상 BIOS 영역을 건드리지 않기 위해 의도적으로 유지합니다.

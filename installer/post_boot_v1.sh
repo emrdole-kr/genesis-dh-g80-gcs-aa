@@ -84,16 +84,23 @@ else
     klog "WARNING: UISH=[$UISH_PID] WM=[$WM_PID] not alive at +35s; watchdog counter kept."
 fi
 
-# 5. Optional Diagnostic Snapshot ONLY when user explicitly places GCS_DIAG marker on SD card
-if [ -e /navi/GCS_DIAG ] || [ -e /navi/GCS_DIAG.txt ] || [ -e /navi/gcs_diag ]; then
+# 5. Optional Diagnostic Snapshot + Live Driving Backup ONLY when user explicitly places GCS_DIAG marker on SD card
+has_diag_marker() {
+    [ -e /navi/GCS_DIAG ] || [ -e /navi/GCS_DIAG.txt ] || [ -e /navi/gcs_diag ]
+}
+
+if has_diag_marker; then
     if mount -n -o remount,rw /navi 2>/dev/null || mount -o remount,rw /navi 2>/dev/null; then
         mkdir -p /navi/proj_logs 2>/dev/null || true
         {
-            echo "=== DH->G80 2018 GCS Release v1.1 Cold Boot Diag ==="
+            echo "=== DH->G80 2018 GCS Release v1.2.2 Cold Boot Diag ==="
             echo "Date: $(date)"
             echo "Watchdog count: $(cat "$OV/.boot_fail_count" 2>/dev/null)"
             echo "--- /etc/version.txt ---"
             cat /etc/version.txt 2>&1
+            echo "--- Active AA DPI config ---"
+            echo "SD /navi/AA_DPI.txt: $(cat /navi/AA_DPI.txt 2>/dev/null || echo '(none)')"
+            echo "Persisted $OV/aa_dpi.conf: $(cat "$OV/aa_dpi.conf" 2>/dev/null || echo '(none)')"
             echo "--- /dev/fb* & /dev/dri/* & /etc/X11/xorg.conf* ---"
             ls -la /dev/fb* /dev/dri/* /etc/X11/xorg.conf* /etc/X11/xorg.conf.d/xorg.conf* 2>&1
             echo "--- FreezeFB setting active ---"
@@ -102,7 +109,7 @@ if [ -e /navi/GCS_DIAG ] || [ -e /navi/GCS_DIAG.txt ] || [ -e /navi/gcs_diag ]; 
             grep -E "dh_gcs_v1| /app | /navi|xorg" /proc/mounts 2>&1
             echo "--- ps (UI & Projection) ---"
             ps -eo pid,ni,pcpu,pmem,comm | grep -E "UIState|AppNavi|Project|iAP2|dhavn_wm|AppHome|AppSet|AppStand|AppCam|micom|aplay|mdnsd" | grep -v grep
-            echo "--- v1.1 bridge/guard MD5 ---"
+            echo "--- bridge/guard MD5 ---"
             md5sum /app/bin/.real/AppProjection /app/lib/libaa_hud_bridge.so /app/lib/libnavi_tbt_guard.so "$OV/navi_real/AppNavi" 2>&1
             echo "--- /tmp/aa_hud_bridge.log (head 25) ---"
             head -n 25 /tmp/aa_hud_bridge.log 2>&1
@@ -113,6 +120,48 @@ if [ -e /navi/GCS_DIAG ] || [ -e /navi/GCS_DIAG.txt ] || [ -e /navi/gcs_diag ]; 
         } > /navi/proj_logs/v1_cold_boot_diag.txt 2>&1
         sync
         mount -n -o remount,ro /navi 2>/dev/null || mount -o remount,ro /navi 2>/dev/null || true
+    fi
+
+    # 5b. Background live driving log flush (every 30s, max 20 min, ONLY while GCS_DIAG exists; remounts ro after each flush)
+    if [ ! -f /tmp/dh_live_diag.pid ] || ! kill -0 $(cat /tmp/dh_live_diag.pid 2>/dev/null) 2>/dev/null; then
+        (
+            echo $$ > /tmp/dh_live_diag.pid
+            LAST_SIG=""
+            ITER=0
+            while [ "$ITER" -lt 40 ]; do
+                sleep 30
+                ITER=$((ITER + 1))
+                has_diag_marker || break
+                B_SZ=$(wc -c < /tmp/aa_hud_bridge.log 2>/dev/null || echo 0)
+                G_SZ=$(wc -c < /tmp/navi_tbt_guard.log 2>/dev/null || echo 0)
+                CUR_SIG="${B_SZ}:${G_SZ}"
+                if [ "$CUR_SIG" = "$LAST_SIG" ] && [ $((ITER % 4)) -ne 0 ]; then
+                    continue
+                fi
+                if mount -n -o remount,rw /navi 2>/dev/null || mount -o remount,rw /navi 2>/dev/null; then
+                    LD="/navi/proj_logs/live_diag"
+                    mkdir -p "$LD" 2>/dev/null || true
+                    tail -c 262144 /tmp/aa_hud_bridge.log > "$LD/aa_hud_bridge.log" 2>/dev/null || true
+                    tail -c 131072 /tmp/navi_tbt_guard.log > "$LD/navi_tbt_guard.log" 2>/dev/null || true
+                    dmesg 2>/dev/null | tail -n 150 > "$LD/dmesg_tail.txt" 2>/dev/null || true
+                    grep -E "AppProjection|UIState|AppNavi|Audio|Projection|iAP2|dhavn_wm|ALSA|alsa|AA_DPI" /log_data/log/log.log 2>/dev/null | tail -n 300 > "$LD/system_filtered.log" 2>/dev/null || true
+                    {
+                        echo "Date: $(date) (tick=$ITER/40)"
+                        echo "aa_nav_active: $(cat /tmp/aa_nav_active 2>/dev/null)"
+                        echo "oem_searching: $(cat /tmp/oem_searching 2>/dev/null)"
+                        echo ".dh_pm: $(cat /tmp/.dh_pm 2>/dev/null)"
+                        echo "SD /navi/AA_DPI.txt: $(cat /navi/AA_DPI.txt 2>/dev/null || echo '(none)')"
+                        echo "Persisted $OV/aa_dpi.conf: $(cat "$OV/aa_dpi.conf" 2>/dev/null || echo '(none)')"
+                        echo "--- ps ---"
+                        ps -eo pid,ni,pcpu,pmem,comm | grep -E "UIState|AppNavi|Project|iAP2|dhavn_wm|AppHome|AppSet|AppStand|AppCam|micom|aplay|mdnsd" | grep -v grep
+                    } > "$LD/state.txt" 2>/dev/null || true
+                    sync
+                    mount -n -o remount,ro /navi 2>/dev/null || mount -o remount,ro /navi 2>/dev/null || true
+                    LAST_SIG="$CUR_SIG"
+                fi
+            done
+            rm -f /tmp/dh_live_diag.pid 2>/dev/null || true
+        ) </dev/null >/dev/null 2>&1 &
     fi
 fi
 

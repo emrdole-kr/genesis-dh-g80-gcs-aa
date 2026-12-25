@@ -1,0 +1,30 @@
+name: "💡 기능 제안 / 질문 (Feature / Question)"
+description: "새 기능 요청, DPI/사용법 질문, 일반 피드백"
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 유형
+      options:
+        - "기능 제안"
+        - "사용법 / DPI 질문"
+        - "기타 피드백"
+    validations:
+      required: true
+
+  - type: input
+    id: vehicle_version
+    attributes:
+      label: 차량 / 설치 버전 (선택)
+      placeholder: "예: 2015 DH / v1.2.2"
+    validations:
+      required: false
+
+  - type: textarea
+    id: content
+    attributes:
+      label: 내용
+      description: 제안하실 기능이나 궁금한 내용을 자유롭게 작성해 주세요.
+    validations:
+      required: true

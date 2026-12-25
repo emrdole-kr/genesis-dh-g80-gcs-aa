@@ -15,6 +15,8 @@ import subprocess
 import sys
 import threading
 import tkinter as tk
+import webbrowser
+from datetime import datetime
 from pathlib import Path
 from tkinter import filedialog, messagebox, scrolledtext, ttk
 
@@ -23,8 +25,10 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from build_sd_native import run_build  # noqa: E402
+from collect_logs import collect_bug_report_zip, create_gcs_diag_marker  # noqa: E402
 
-APP_TITLE = "Genesis DH → G80 2018 GCS + Android Auto SD Builder (v1.2.1)"
+APP_TITLE = "Genesis DH → G80 2018 GCS + Android Auto SD Builder (v1.2.2)"
+GITHUB_ISSUES_URL = "https://github.com/emrdole-kr/genesis-dh-g80-gcs-aa/issues/new/choose"
 
 DPI_PRESETS: list[tuple[str, int | None]] = [
     ("190 (패치 기본값 — 추천)", None),
@@ -54,8 +58,8 @@ class BuilderApp(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
         self.title(APP_TITLE)
-        self.geometry("720x590")
-        self.minsize(640, 520)
+        self.geometry("720x660")
+        self.minsize(640, 580)
 
         self._events: queue.Queue[tuple[str, object]] = queue.Queue()
         self._running = False
@@ -148,8 +152,16 @@ class BuilderApp(tk.Tk):
         self.progress = ttk.Progressbar(container, maximum=100, mode="determinate")
         self.progress.pack(fill="x", pady=(0, 8))
 
-        self.log_box = scrolledtext.ScrolledText(container, height=14, state="disabled", font=("Consolas", 9))
+        self.log_box = scrolledtext.ScrolledText(container, height=12, state="disabled", font=("Consolas", 9))
         self.log_box.pack(fill="both", expand=True)
+
+        # Section 4: Bug Report & Diagnostic Logs
+        f4 = ttk.LabelFrame(container, text="4. 버그 제보 및 진단 로그 (선택)", padding=8)
+        f4.pack(fill="x", pady=(8, 0))
+        ttk.Button(f4, text="SD에 GCS_DIAG 만들기", command=self._create_diag_marker).pack(side="left")
+        ttk.Button(f4, text="버그 로그 묶기 (.zip)", command=self._collect_logs).pack(side="left", padx=8)
+        ttk.Button(f4, text="GitHub 버그 제보 열기", command=lambda: webbrowser.open(GITHUB_ISSUES_URL)).pack(side="left")
+        ttk.Label(f4, text="  ※ 전화번호 자동 마스킹", foreground="#666666").pack(side="left", padx=4)
 
         del pad
 
@@ -162,6 +174,39 @@ class BuilderApp(tk.Tk):
         chosen = filedialog.askdirectory(title="SD 카드 패키지 출력 폴더 선택")
         if chosen:
             self.out_var.set(chosen)
+
+    def _create_diag_marker(self) -> None:
+        sd = filedialog.askdirectory(title="GCS_DIAG 파일을 만들 SD 카드 최상위 폴더 선택")
+        if not sd:
+            return
+        try:
+            marker = create_gcs_diag_marker(Path(sd))
+            self._append_log(f"[DIAG] 생성됨: {marker}")
+            messagebox.showinfo(
+                "GCS_DIAG 생성 완료",
+                f"SD 카드에 진단 마커가 생성되었습니다:\n{marker}\n\n"
+                "차량에서 주행하며 증상을 재현한 뒤 PC로 돌아와 [버그 로그 묶기 (.zip)]를 실행해 주세요.",
+            )
+        except Exception as exc:
+            messagebox.showerror("GCS_DIAG 생성 실패", str(exc))
+
+    def _collect_logs(self) -> None:
+        sd = filedialog.askdirectory(title="로그를 수집할 차량 SD 카드 최상위 폴더 선택")
+        if not sd:
+            return
+        try:
+            base = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path.cwd()
+            out_zip = base / f"bug_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.zip"
+            zpath, included = collect_bug_report_zip(Path(sd), out_zip, sanitize=True)
+            self._append_log(f"[LOG] 버그 리포트 생성: {zpath} ({len(included)}개 파일)")
+            if messagebox.askyesno(
+                "로그 묶기 완료",
+                f"진단 로그 {len(included)}개 파일을 묶었습니다 (전화번호 자동 마스킹):\n\n{zpath}\n\n"
+                "폴더를 열까요? (GitHub 버그 제보 페이지에 .zip을 끌어다 놓으세요.)",
+            ):
+                open_folder(zpath.parent)
+        except Exception as exc:
+            messagebox.showerror("로그 수집 실패", str(exc))
 
     def _toggle_custom_dpi(self) -> None:
         selected = self.dpi_label_var.get()
