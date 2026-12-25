@@ -501,6 +501,7 @@ def render_install_scripts(
     repo_root: Path,
     out_dir: Path,
     md5_map: dict[str, str],
+    aa_dpi: int | None = None,
 ) -> None:
     print("\n[Step E] Rendering installer scripts & validating shell hygiene...")
     inst_dir = repo_root / "installer"
@@ -532,6 +533,12 @@ def render_install_scripts(
 
     # Marker file & short user guide
     (out_dir / "INSTALL_GCS_V1").write_bytes(b"INSTALL_V1\n")
+    dpi_path = out_dir / "AA_DPI.txt"
+    if aa_dpi is not None:
+        dpi_path.write_bytes(f"{aa_dpi}\n".encode("ascii"))
+        print(f"  OK AA_DPI.txt             ({aa_dpi} dpi)")
+    elif dpi_path.exists():
+        dpi_path.unlink()
     (out_dir / "HOW_TO_INSTALL.txt").write_text(
         "Genesis DH (DIS 2.0) -> G80 2018 GCS + Android Auto (v1.1)\n"
         "===========================================================\n"
@@ -635,7 +642,19 @@ def main() -> int:
         action="store_true",
         help="Skip unit & real-D-Bus tests when building HUD bridges (ABI gate still runs)",
     )
+    parser.add_argument(
+        "--aa-dpi",
+        default=None,
+        help="Optional Android Auto DPI override (100-260, or 'default' for stock 240)",
+    )
     args = parser.parse_args()
+
+    aa_dpi = None
+    if args.aa_dpi is not None and str(args.aa_dpi).strip().lower() not in ("", "0", "default", "stock", "none"):
+        aa_dpi = int(str(args.aa_dpi).strip())
+        if not (100 <= aa_dpi <= 260):
+            print(f"ERROR: --aa-dpi must be 100..260 (got {aa_dpi})", file=sys.stderr)
+            return 1
 
     repo_root = Path(__file__).resolve().parent.parent
     g80_dir = args.g80_dir.resolve()
@@ -681,7 +700,7 @@ def main() -> int:
             "libnavi_tbt_guard.so": guard_md5,
         }
 
-        render_install_scripts(repo_root, out_dir, md5_map)
+        render_install_scripts(repo_root, out_dir, md5_map, aa_dpi=aa_dpi)
         self_verify_20_payloads(out_dir)
         return 0
     finally:

@@ -62,11 +62,16 @@ extern void _ZN21CAndroidAutoInterface14stopProjectionEv(void *);
 extern void _ZN21CAndroidAutoInterface16deinitProjectionEv(void *);
 extern void _ZN16CAndroidAutoMain8shutdownEv(void *);
 extern void _ZN11GalReceiver8shutdownEv(void *);
+extern i32  _ZN9VideoSink25addSupportedConfigurationEiiiii(void *, i32, i32, i32, i32, i32);
 extern int  fake_get_real_send_key_calls(void);
 extern int  fake_get_real_stop_proj_calls(void);
 extern int  fake_get_real_deinit_proj_calls(void);
 extern int  fake_get_real_aa_main_shutdown_calls(void);
 extern int  fake_get_real_gal_shutdown_calls(void);
+extern int  fake_get_real_add_video_cfg_calls(void);
+extern i32  fake_get_last_video_res(void);
+extern i32  fake_get_last_video_fps(void);
+extern i32  fake_get_last_video_density(void);
 extern void *dbus_message_new_method_call(const char *, const char *, const char *, const char *);
 extern void  dbus_message_iter_init_append(void *, void *);
 extern int   dbus_message_iter_open_container(void *, int, const char *, void *);
@@ -261,7 +266,7 @@ static int check_log_invariants(void) {
     int cantp_count = 0;
 
     while (fgets(line, sizeof(line), f)) {
-        if (strstr(line, "BRIDGE_V48_LOADED")) saw_banner = 1;
+        if (strstr(line, "BRIDGE_V49_LOADED")) saw_banner = 1;
         if (strstr(line, "CANTP_WORKER_STARTED")) saw_worker = 1;
         if (strstr(line, "TX_VERSION_REQ 1.6 active=1 chan=0")) saw_ver16 = 1;
         if (strstr(line, "SUPPRESSED_UNEXPECTED_MSG chan=7")) saw_supp = 1;
@@ -1021,7 +1026,44 @@ int main(void) {
     if (fake_get_real_set_audio_focus_calls() != 0) {
         printf("FAIL: unsolicited setAudioFocus called (%d != 0)!\n", fake_get_real_set_audio_focus_calls()); return 1;
     }
+    /* Test 10: Android Auto DPI override (/tmp/aa_dpi_override.txt) */
+    printf("--- Test 10: Android Auto DPI override ---\n");
+    {
+        int fake_sink = 0x5555;
+        unlink("/tmp/aa_dpi_override.txt");
+        _ZN9VideoSink25addSupportedConfigurationEiiiii(&fake_sink, 2, 60, 0, 0, 240);
+        if (fake_get_last_video_density() != 240) {
+            printf("FAIL: Test 10a expected stock 240, got %d\n", fake_get_last_video_density()); return 1;
+        }
+        int dfd = open("/tmp/aa_dpi_override.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        if (dfd < 0) { printf("FAIL: Test 10b open\n"); return 1; }
+        (void)write(dfd, "160\n", 4); close(dfd);
+        _ZN9VideoSink25addSupportedConfigurationEiiiii(&fake_sink, 2, 60, 0, 0, 240);
+        if (fake_get_last_video_density() != 160) {
+            printf("FAIL: Test 10b expected override 160, got %d\n", fake_get_last_video_density()); return 1;
+        }
+        dfd = open("/tmp/aa_dpi_override.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        (void)write(dfd, "# user preset\r\nDPI=140\r\n", 24); close(dfd);
+        _ZN9VideoSink25addSupportedConfigurationEiiiii(&fake_sink, 2, 30, 0, 0, 240);
+        if (fake_get_last_video_density() != 140 || fake_get_last_video_fps() != 30) {
+            printf("FAIL: Test 10c expected override 140/30, got %d/%d\n", fake_get_last_video_density(), fake_get_last_video_fps()); return 1;
+        }
+        const char *bad_vals[3] = {"50\n", "999\n", "default\n"};
+        for (int bi = 0; bi < 3; bi++) {
+            dfd = open("/tmp/aa_dpi_override.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+            (void)write(dfd, bad_vals[bi], strlen(bad_vals[bi])); close(dfd);
+            _ZN9VideoSink25addSupportedConfigurationEiiiii(&fake_sink, 2, 60, 0, 0, 240);
+            if (fake_get_last_video_density() != 240) {
+                printf("FAIL: Test 10d bad value '%s' was not ignored (%d)\n", bad_vals[bi], fake_get_last_video_density()); return 1;
+            }
+        }
+        unlink("/tmp/aa_dpi_override.txt");
+        if (fake_get_real_add_video_cfg_calls() != 6) {
+            printf("FAIL: Test 10 call count mismatch (%d != 6)\n", fake_get_real_add_video_cfg_calls()); return 1;
+        }
+    }
+
     if (check_log_invariants() != 0) return 1;
-    printf("BRIDGE_V48_UNIT_TEST_PASS\n");
+    printf("BRIDGE_V49_UNIT_TEST_PASS\n");
     return 0;
 }

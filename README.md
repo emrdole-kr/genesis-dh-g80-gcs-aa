@@ -10,8 +10,15 @@ Open-source, **DMCA-safe** persistent overlay installer, native C HUD/cluster br
 
 ---
 
-## 주요 기능 (Release `v1.1` — 실차 콜드부팅 검증 완료)
+## 주요 기능 (Release `v1.2.0`)
 
+- **Windows 1-Click GUI 빌더 (`GenesisDH_Builder.exe` — WSL/터미널 불필요)**
+  - 순수 Python 기반 LGU RSA+AES 복호화 + Partclone v1 + 읽기 전용 Ext4 파서 (`tools/native_extractor.py`)
+  - **임시 3.2 GB 이미지 미생성**, **WSL·Linux·관리자 권한 불필요**, 약 **20초** 만에 20/20 MD5 검증 SD 카드 패키지 생성
+  - GitHub Actions CI가 `libaa_hud_bridge.so`, `libnavi_tbt_guard.so`(오픈소스 MIT)와 `GenesisDH_Builder.exe`를 자동 빌드·테스트·배포
+- **Android Auto 화면 크기(DPI) 조절 (`v49` 신기능)**
+  - `VideoSink::addSupportedConfiguration` 런타임 후킹으로 **100~260 DPI** 자유 조절 (`160` 추천: Coolwalk 넓은 분할화면, `240`: 순정 기본)
+  - GUI에서 프리셋 선택 가능, **설치 후에도 SD 카드 최상위 `AA_DPI.txt` 숫자만 바꾸면 재설치 없이 즉시 반영**
 - **G80 2018 GCS (`DHPE.KOR.SOP.03.057`) UI 이식**
   - 홈 메뉴, 설정, 블루투스 전화, 대기화면(GCS 로고), 상단 상태바, G80 2018 전자매뉴얼
   - 드라이브 모드 변경 팝업은 DH 순정 차량 그래픽 유지 + G80 텍스트 색상 적용
@@ -51,7 +58,8 @@ genesis-dh-g80-gcs-aa/
 ├── src/hud_bridge/        # 오픈소스 C HUD/클러스터 브릿지 + 단위/실제 D-Bus 테스트 + ABI 게이트
 ├── installer/             # 차량용 영구 설치기 및 3중 안전 부팅 스크립트 (POSIX dash)
 ├── patches/               # 선언형 바이너리 패치 오프셋(JSON), ALSA 패치 규칙, tar 매니페스트
-├── tools/                 # 1-Click PC SD 카드 패키지 빌더 (.py / .sh / .bat)
+├── tools/                 # Windows 네이티브 1-Click GUI(.exe)/CLI 빌더 & WSL/Linux 빌더
+├── .github/workflows/     # GitHub Actions CI (i386 브릿지 자동 빌드·테스트 + Windows .exe 배포)
 ├── docs/                  # 아키텍처, 안전/복구 가이드, 알려진 이슈, 변경 이력
 ├── LICENSE                # MIT License + 자동차/OEM 펌웨어 면책 고지
 └── README.md
@@ -61,35 +69,46 @@ genesis-dh-g80-gcs-aa/
 
 ## PC에서 SD 카드 패키지 빌드하기
 
-### 사전 준비 (Ubuntu / Debian / WSL2)
+### 방법 1 (추천): Windows 1-Click GUI (`.exe` — WSL·설치 불필요)
 
-Windows에서는 **WSL2 (Ubuntu)** 환경이 필요합니다. WSL 터미널에서 다음 패키지를 설치하세요.
+1. 현대자동차 내비게이션 업데이터로 `GENESIS_G80_2018_DIS_GCS` 폴더를 다운로드합니다.
+2. [GitHub Releases](https://github.com/emrdole-kr/genesis-dh-g80-gcs-aa/releases/latest)에서 **`GenesisDH_Builder.exe`** 를 내려받아 실행합니다.
+3. `GENESIS_G80_2018_DIS_GCS` 폴더 선택 → **Android Auto DPI 프리셋 선택** (기본 추천: `160`) → **[SD 카드 패키지 생성]** 클릭.
+4. 약 **20초** 후 `sd_output\` 폴더에 **20/20 MD5 검증**이 완료된 SD 카드 파일이 생성됩니다.
+
+*(Python 소스에서 직접 실행하려면 `pip install cryptography` 후 `python tools/gui_builder.py` 또는 `python tools/build_sd_native.py --g80-dir <경로> --bridge-dir <브릿지폴더> --aa-dpi 160`을 실행하세요.)*
+
+### 방법 2: Linux / WSL2 CLI (소스에서 브릿지까지 직접 컴파일)
 
 ```bash
 sudo apt update
 sudo apt install -y partclone e2fsprogs gcc-multilib libc6-i386 dash file binutils python3
-# (선택) 실제 32비트 libdbus-1 단위 테스트를 함께 실행하려면:
+# (선택) 실제 32비트 libdbus-1 단위 테스트:
 sudo apt install -y libdbus-1-3:i386
-```
 
-### Windows (1-Click)
-
-1. 현대자동차 내비게이션 업데이터로 `GENESIS_G80_2018_DIS_GCS` 폴더를 다운로드합니다.
-2. `tools\build_sd_package.bat`을 실행하거나, 폴더를 `build_sd_package.bat` 위로 드래그 앤 드롭합니다.
-3. 빌드가 끝나면 `sd_output\` 폴더에 생성된 파일 25개(페이로드 20개 + 설치/부팅 스크립트 4개 + `INSTALL_GCS_V1` + 안내문)를 검증된 상태로 얻을 수 있습니다.
-
-### Linux / WSL2 CLI
-
-```bash
-./tools/build_sd_package.sh /path/to/GENESIS_G80_2018_DIS_GCS ./sd_output
+./tools/build_sd_package.sh /path/to/GENESIS_G80_2018_DIS_GCS ./sd_output --aa-dpi 160
 ```
 
 빌더는 다음 과정을 자동으로 수행합니다:
-1. 사용자의 `GENESIS_G80_2018_DIS_GCS`에서 `DecryptToPIPE`와 `:decrypt/genesis.keystore`를 로컬 추출
-2. `HU/images/NP/rootfs.img`를 임시 `.ext4`로 복호화(중간 평문 이미지 미생성)
+1. 사용자의 `GENESIS_G80_2018_DIS_GCS`에서 `:decrypt/genesis.keystore`를 로컬 추출
+2. `HU/images/NP/rootfs.img`를 복호화해 필요한 파일만 직접 추출(네이티브 빌더는 3.2 GB 임시 파일 0개)
 3. 선언형 패치(`patches/binary_patches.json`, `patches/asound_patch.json`) 적용 및 **15/15 비트-정확 MD5 검증**
-4. `src/hud_bridge/build_and_test.sh`로 `libaa_hud_bridge.so`, `libnavi_tbt_guard.so` 빌드 + 엄격한 32비트 ABI 게이트 + 단위/실제 D-Bus 테스트 실행
-5. 결정론적(deterministic) tar 패키지 생성, `install_gcs_v1.sh`의 빌드 종속 MD5 5개 자동 갱신, **20/20 전체 MD5 검증** 및 `sh -n`/`dash -n` 문법 검사
+4. 오픈소스 `libaa_hud_bridge.so`, `libnavi_tbt_guard.so` 스테이징/빌드(엄격한 32비트 ABI 게이트 + 단위/실제 D-Bus 테스트)
+5. 결정론적(deterministic) tar 패키지 생성, `install_gcs_v1.sh`의 빌드 종속 MD5 5개 자동 갱신, `AA_DPI.txt` 생성, **20/20 전체 MD5 검증**
+
+---
+
+## Android Auto DPI 조절 방법
+
+| DPI 값 | 특징 |
+| :--- | :--- |
+| `240` | 순정 기본 (큰 아이콘/글씨) |
+| `180~200` | 약간 넓게 |
+| **`160` (추천)** | Coolwalk 넓은 분할화면 |
+| `120~140` | 초광역 (작은 글씨, 정보량 최대) |
+
+- **빌드 시**: GUI 드롭다운 또는 CLI `--aa-dpi 160` 지정 → `AA_DPI.txt` 자동 포함
+- **설치 후 변경 (재설치 불필요)**: SD 카드 최상위에 `AA_DPI.txt` 파일을 만들고 원하는 숫자(`100`~`260`) 한 줄만 저장한 뒤 안드로이드 오토를 다시 연결하면 즉시 적용됩니다. (`AA_DPI.txt`를 지우거나 `default`를 적으면 순정 `240`으로 복귀)
 
 ---
 

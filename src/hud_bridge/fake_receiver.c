@@ -51,6 +51,10 @@ static int g_real_stop_proj_calls = 0;
 static int g_real_deinit_proj_calls = 0;
 static int g_real_aa_main_shutdown_calls = 0;
 static int g_real_gal_shutdown_calls = 0;
+static int g_real_add_video_cfg_calls = 0;
+static i32 g_last_video_res = -1;
+static i32 g_last_video_fps = -1;
+static i32 g_last_video_density = -1;
 
 void _ZN24NavigationStatusEndpoint16addDiscoveryInfoEP24ServiceDiscoveryResponse(void *this_ptr, void *sdr) {
     (void)sdr;
@@ -210,6 +214,17 @@ void _ZN11GalReceiver8shutdownEv(void *this_ptr) {
     printf("[fake] REAL GalReceiver::shutdown()\n");
 }
 
+i32 _ZN9VideoSink25addSupportedConfigurationEiiiii(
+    void *this_ptr, i32 res, i32 fps, i32 w_margin, i32 h_margin, i32 density)
+{
+    (void)this_ptr; (void)w_margin; (void)h_margin;
+    g_last_video_res = res;
+    g_last_video_fps = fps;
+    g_last_video_density = density;
+    printf("[fake] REAL addSupportedConfiguration res=%d fps=%d density=%d\n", res, fps, density);
+    return g_real_add_video_cfg_calls++;
+}
+
 int fake_get_real_route_v2_calls(void) { return g_real_route_v2_calls; }
 int fake_get_queue_unenc_calls(void) { return g_queue_unenc_calls; }
 u8  fake_get_queue_unenc_chan(void) { return g_queue_unenc_chan; }
@@ -238,3 +253,7 @@ int fake_get_real_stop_proj_calls(void) { return g_real_stop_proj_calls; }
 int fake_get_real_deinit_proj_calls(void) { return g_real_deinit_proj_calls; }
 int fake_get_real_aa_main_shutdown_calls(void) { return g_real_aa_main_shutdown_calls; }
 int fake_get_real_gal_shutdown_calls(void) { return g_real_gal_shutdown_calls; }
+int fake_get_real_add_video_cfg_calls(void) { return g_real_add_video_cfg_calls; }
+i32 fake_get_last_video_res(void) { return g_last_video_res; }
+i32 fake_get_last_video_fps(void) { return g_last_video_fps; }
+i32 fake_get_last_video_density(void) { return g_last_video_density; }

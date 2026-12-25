@@ -216,6 +216,16 @@ mkdir -p "$TARGET/g80_src/etc"
 cp -f "$OUTBASE/asound_v26.conf"              "$TARGET/g80_src/etc/asound.conf"
 cp -f "$OUTBASE/g80_18_upgrade.xml"           "$TARGET/g80_src/etc/.lge.upgrade.xml"
 
+# Optional persisted Android Auto DPI config (overridden dynamically by /navi/AA_DPI.txt if present)
+for dpif in "$OUTBASE/AA_DPI.txt" "$OUTBASE/aa_dpi.txt" "$OUTBASE/AA_DPI.TXT" "$OUTBASE/AA_DPI"; do
+    if [ -f "$dpif" ]; then
+        cp -f "$dpif" "$TARGET/aa_dpi.conf"
+        chmod 644 "$TARGET/aa_dpi.conf" 2>/dev/null || true
+        log "  Copied optional AA DPI config from $dpif -> $TARGET/aa_dpi.conf ($(cat "$dpif" 2>/dev/null))"
+        break
+    fi
+done
+
 # Step 2g: Unify ALL boot/standby/camera/general BlueLink logo PNGs inside overlay to G80 2018 GCS logo
 GCS_LOGO="$TARGET/app/share/images/AppStandBy/dh18my_logo_connected.png"
 if [ -f "$GCS_LOGO" ]; then

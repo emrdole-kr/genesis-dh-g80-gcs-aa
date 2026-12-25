@@ -2135,6 +2135,7 @@ typedef i32  (*fn_input_send_key_t)(void *, u64, u32, u8, u8, u32);
 typedef void (*fn_deinit_proj_t)(void *);
 typedef void (*fn_aa_main_shutdown_t)(void *);
 typedef void (*fn_gal_shutdown_t)(void *);
+typedef i32  (*fn_add_video_cfg_t)(void *, i32, i32, i32, i32, i32);
 typedef i32  (*fn_socket_t)(i32, i32, i32);
 typedef i32  (*fn_close_t)(i32);
 typedef i32  (*fn_write_t)(i32, const void *, u32);
@@ -2166,6 +2167,7 @@ static fn_input_send_key_t    g_real_send_key          = 0;
 static fn_deinit_proj_t       g_real_deinit_proj       = 0;
 static fn_aa_main_shutdown_t  g_real_aa_main_shutdown  = 0;
 static fn_gal_shutdown_t      g_real_gal_shutdown      = 0;
+static fn_add_video_cfg_t     g_real_add_video_cfg     = 0;
 static fn_socket_t            g_real_socket            = 0;
 static fn_close_t             g_real_close             = 0;
 static fn_write_t             g_real_write             = 0;
@@ -2220,6 +2222,10 @@ static void resolve_syms(void) {
     if (!g_real_gal_shutdown) {
         g_real_gal_shutdown = (fn_gal_shutdown_t)dlsym(
             RTLD_NEXT, "_ZN11GalReceiver8shutdownEv");
+    }
+    if (!g_real_add_video_cfg) {
+        g_real_add_video_cfg = (fn_add_video_cfg_t)dlsym(
+            RTLD_NEXT, "_ZN9VideoSink25addSupportedConfigurationEiiiii");
     }
     if (!g_real_send_ver_req) {
         g_real_send_ver_req = (fn_send_ver_req_t)dlsym(
@@ -2298,7 +2304,7 @@ static void aa_hud_bridge_init(void) {
     char buf[160];
     char *p = put_ts(buf);
     i32 pid = sys0(__NR_getpid);
-    p = put_str(p, "BRIDGE_V48_LOADED pid=");
+    p = put_str(p, "BRIDGE_V49_LOADED pid=");
     p = put_i32(p, pid);
     p = put_char(p, '\n');
     log_line(buf, (i32)(p - buf));
@@ -3371,6 +3377,96 @@ void _ZN11GalReceiver8shutdownEv(void *this_ptr) {
     resolve_syms();
     handle_aa_session_teardown("CLEAR_ON_GAL_SHUTDOWN");
     if (g_real_gal_shutdown) g_real_gal_shutdown(this_ptr);
+}
+
+/* Optional Android Auto DPI override (reads /navi/AA_DPI.txt or persisted /usr_data/dh_gcs_v1/aa_dpi.conf) */
+static i32 parse_dpi_buf(const char *buf, i32 len) {
+    i32 i = 0;
+    while (i < len) {
+        while (i < len && (buf[i] == ' ' || buf[i] == '\t' || buf[i] == '\r' || buf[i] == '\n')) {
+            i++;
+        }
+        if (i >= len) break;
+        if (buf[i] == '#') {
+            while (i < len && buf[i] != '\n') i++;
+            continue;
+        }
+        if (i + 4 <= len &&
+            (buf[i] == 'D' || buf[i] == 'd') &&
+            (buf[i + 1] == 'P' || buf[i + 1] == 'p') &&
+            (buf[i + 2] == 'I' || buf[i + 2] == 'i') &&
+            buf[i + 3] == '=') {
+            i += 4;
+            while (i < len && (buf[i] == ' ' || buf[i] == '\t')) i++;
+        }
+        if (i < len && buf[i] >= '0' && buf[i] <= '9') {
+            i32 val = 0;
+            i32 digits = 0;
+            while (i < len && buf[i] >= '0' && buf[i] <= '9') {
+                if (digits < 6) val = val * 10 + (buf[i] - '0');
+                digits++;
+                i++;
+            }
+            while (i < len && (buf[i] == ' ' || buf[i] == '\t')) i++;
+            if (i >= len || buf[i] == '\r' || buf[i] == '\n' || buf[i] == '#') {
+                if (val >= 100 && val <= 260) return val;
+            }
+            return 0;
+        }
+        while (i < len && buf[i] != '\n') i++;
+    }
+    return 0;
+}
+
+static i32 read_configured_aa_dpi(void) {
+    static const char *const paths[6] = {
+        "/tmp/aa_dpi_override.txt",
+        "/navi/AA_DPI.txt",
+        "/navi/aa_dpi.txt",
+        "/navi/AA_DPI.TXT",
+        "/navi/AA_DPI",
+        "/usr_data/dh_gcs_v1/aa_dpi.conf"
+    };
+    u32 idx;
+    for (idx = 0; idx < 6; idx++) {
+        i32 fd = sys2(__NR_open, (i32)paths[idx], O_RDONLY);
+        if (fd >= 0) {
+            char buf[128];
+            i32 n = sys3(__NR_read, fd, (i32)buf, (i32)(sizeof(buf) - 1));
+            sys1(__NR_close, fd);
+            if (n > 0) {
+                i32 dpi = parse_dpi_buf(buf, n);
+                if (dpi >= 100 && dpi <= 260) return dpi;
+            }
+        }
+    }
+    return 0;
+}
+
+i32 _ZN9VideoSink25addSupportedConfigurationEiiiii(
+    void *this_ptr, i32 res, i32 fps, i32 w_margin, i32 h_margin, i32 density)
+{
+    resolve_syms();
+    i32 cfg_dpi = read_configured_aa_dpi();
+    if (cfg_dpi >= 100 && cfg_dpi <= 260) {
+        char buf[192];
+        char *p = put_ts(buf);
+        p = put_str(p, "AA_DPI_OVERRIDE res=");
+        p = put_i32(p, res);
+        p = put_str(p, " fps=");
+        p = put_i32(p, fps);
+        p = put_str(p, " orig=");
+        p = put_i32(p, density);
+        p = put_str(p, " new=");
+        p = put_i32(p, cfg_dpi);
+        p = put_char(p, '\n');
+        log_line(buf, (i32)(p - buf));
+        density = cfg_dpi;
+    }
+    if (g_real_add_video_cfg) {
+        return g_real_add_video_cfg(this_ptr, res, fps, w_margin, h_margin, density);
+    }
+    return 0;
 }
 
 /* 4. NavigationStatusEndpoint::addDiscoveryInfo */

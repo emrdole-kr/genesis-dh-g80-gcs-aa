@@ -1,5 +1,19 @@
 # 변경 이력 (Changelog)
 
+## v1.2.0 (Windows 네이티브 1-Click GUI 빌더 + Android Auto DPI 조절 + GitHub Actions CI)
+
+- **WSL·터미널·관리자 권한 불필요 Windows 1-Click GUI 빌더 (`tools/gui_builder.py` / `GenesisDH_Builder.exe`)**
+  - 순수 Python 기반 LGU RSA-2048 + AES-128-ECB CTR-XOR 랜덤 액세스 복호화, Partclone v1 블록 매퍼, 읽기 전용 Ext4 파서(`tools/native_extractor.py`) 구현
+  - 3.2 GB 임시 ext4 파일 없이 `rootfs.img`에서 직접 결정론적 GNU tar 스트리밍 (`tools/build_sd_native.py`) — Windows 네이티브 기준 전체 빌드 **약 20초**
+- **Android Auto DPI 조절 기능 (`libaa_hud_bridge.so` v49)**
+  - `VideoSink::addSupportedConfiguration(int, int, int, int, int)` 런타임 후킹으로 `100`~`260` DPI 범위 안전 오버라이드 (범위 외 값 무시)
+  - SD 카드 `/navi/AA_DPI.txt` 실시간 우선 적용 + `install_gcs_v1.sh` 설치 시 `/usr_data/dh_gcs_v1/aa_dpi.conf` 영구 저장 폴백
+  - 단위 테스트 **Test 10** 추가 (기본 240, 숫자 `160`, `# comment\r\nDPI=140`, 범위 외 값 무시)
+  - 엄격한 32비트 ABI 게이트(`NEEDED_CNT=1`, `dlsym@GLIBC_2.0`, `dlopen@GLIBC_2.1`) 및 실제 32비트 `libdbus-1` 테스트 통과
+- **GitHub Actions 자동 빌드 & 릴리스 CI (`.github/workflows/release.yml`)**
+  - `ubuntu-latest`: i386 브릿지 컴파일, ABI 게이트, 단위/실제 D-Bus 테스트, 설치 스크립트 `dash -n` 검사
+  - `windows-latest`: `GenesisDH_Builder.exe` 단일 실행 파일 패키징 + `SHA256SUMS.txt` 생성 + GitHub Release 자동 첨부 (DMCA-safe: OEM 파일 0개)
+
 ## v1.1.0 (실차 콜드부팅 검증 완료 — 오픈소스 최초 공개)
 
 - **DMCA-Safe 오픈소스 저장소 및 1-Click PC 빌더 공개**
