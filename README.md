@@ -1,0 +1,145 @@
+# genesis-dh-g80-gcs-aa
+
+**2014–2015 Genesis DH (DIS 2.0) → 2018 G80 GCS UI + Android Auto + Cluster/HUD TBT + Cluster iPod Media**
+
+Open-source, **DMCA-safe** persistent overlay installer, native C HUD/cluster bridge, declarative binary patch manifest, and 1-click PC SD-card package builder.
+
+> **중요 (DMCA-Safe 배포 원칙)**  
+> 이 저장소에는 현대자동차/제네시스/LG전자의 펌웨어, 실행 파일, 라이브러리, PDF 전자매뉴얼, 암호화 키(`.keystore`)가 **단 하나도 포함되어 있지 않습니다**.  
+> 모든 사용자는 현대자동차 공식 **내비게이션 업데이터**에서 자신의 차량용 공식 업데이트 파일을 직접 다운로드한 뒤, 이 저장소의 PC 빌더(`tools/build_sd_package.*`)를 실행해 SD 카드 패키지를 생성합니다.
+
+---
+
+## 주요 기능 (Release `v1.1` — 실차 콜드부팅 검증 완료)
+
+- **G80 2018 GCS (`DHPE.KOR.SOP.03.057`) UI 이식**
+  - 홈 메뉴, 설정, 블루투스 전화, 대기화면(GCS 로고), 상단 상태바, G80 2018 전자매뉴얼
+  - 드라이브 모드 변경 팝업은 DH 순정 차량 그래픽 유지 + G80 텍스트 색상 적용
+- **Android Auto (폰 프로젝션) 활성화 및 안정화**
+  - 오디오 라우팅 (`asound.conf` `softvol2` → `plug`, `ipc_perm 0666`, 무음 keepalive로 연결 잡음 억제)
+  - 볼륨 라벨 정합화 (`librpmclient` 교차 프로세스 상태 공유)
+  - 반응속도 개선 (포그라운드 균등 우선순위 `-5`), 자동재생/일시정지 및 곡 변경 알림 안정화
+  - 룸미러 버튼, 내비게이션 프레임 유지, USB/SD 분리 안정성 패치
+- **Android Auto 길안내 → 계기판 / HUD TBT 연동 (`libaa_hud_bridge.so` + `libnavi_tbt_guard.so`)**
+  - 카카오내비, 네이버지도 등 주요 내비 앱 HUD/계기판 턴바이턴, 도로명, 남은 거리/시간, 도착 예정 시간 연동
+  - 순정 내비게이션과 자동 공존 (경로 탐색중 표시, 제한속도/단속카메라/과속방지턱 표시 유지)
+  - 시동 OFF(ACC-off) / 재연결 / AA 화면 이탈 구분 처리 (`deinitProjection`, `CAndroidAutoMain::shutdown`, `GalReceiver::shutdown` 후킹으로 화면 전환 시 정보 유지)
+- **Android Auto 미디어 → 계기판 iPod 모드 연동**
+  - `곡명 - 아티스트`, 실시간 재생 위치 동기화, 트랙 히스토리/이전곡 지원
+  - 계기판 지원 BMP 기호(`×`, `♡`, `˚` 등) 허용, 미지원 문자 포함 필드 제외 및 모두 제외 시 `Android Auto 미디어` 표시
+  - 계기판 실측 비례 글자폭 기반 마키 스크롤 (`214 / 186`)
+- **Zero-Brick 영구 설치 & 3중 안전장치**
+  - `/boot`, BIOS, MICOM, I-BOX, 순정 `/app`, 순정 `BIN/APPNAVI` **무수정**
+  - `/usr_data/dh_gcs_v1` 격리 오버레이 + `/etc/rc.d/rc.sysinit` 가역적 1줄 훅 (`.dh_orig` 원본 백업)
+  - 1-Click 완전 삭제(`UNINSTALL_GCS`), 임시 순정 부팅(`DISABLE_GCS`), 3회 실패 자동 복구(Watchdog)
+
+---
+
+## 지원 대상
+
+- **대상 차량**: 2014–2015 Genesis DH (DIS 2.0, `HW 0x0a`, Linux 2.6.37 i386, `GLIBC 2.4`)
+- **필요한 공식 펌웨어 (사용자 직접 다운로드)**:
+  - **2018 G80 (`GENESIS_G80_2018_DIS_GCS`)** — 현대자동차 내비게이션 업데이터 공식 배포본
+  - *(설치 시 차량의 기존 DH 순정 SD 카드 맵 데이터와 순정 `BIN/APPNAVI`는 그대로 유지하세요)*
+
+---
+
+## 저장소 구조
+
+```text
+genesis-dh-g80-gcs-aa/
+├── src/hud_bridge/        # 오픈소스 C HUD/클러스터 브릿지 + 단위/실제 D-Bus 테스트 + ABI 게이트
+├── installer/             # 차량용 영구 설치기 및 3중 안전 부팅 스크립트 (POSIX dash)
+├── patches/               # 선언형 바이너리 패치 오프셋(JSON), ALSA 패치 규칙, tar 매니페스트
+├── tools/                 # 1-Click PC SD 카드 패키지 빌더 (.py / .sh / .bat)
+├── docs/                  # 아키텍처, 안전/복구 가이드, 알려진 이슈, 변경 이력
+├── LICENSE                # MIT License + 자동차/OEM 펌웨어 면책 고지
+└── README.md
+```
+
+---
+
+## PC에서 SD 카드 패키지 빌드하기
+
+### 사전 준비 (Ubuntu / Debian / WSL2)
+
+Windows에서는 **WSL2 (Ubuntu)** 환경이 필요합니다. WSL 터미널에서 다음 패키지를 설치하세요.
+
+```bash
+sudo apt update
+sudo apt install -y partclone e2fsprogs gcc-multilib libc6-i386 dash file binutils python3
+# (선택) 실제 32비트 libdbus-1 단위 테스트를 함께 실행하려면:
+sudo apt install -y libdbus-1-3:i386
+```
+
+### Windows (1-Click)
+
+1. 현대자동차 내비게이션 업데이터로 `GENESIS_G80_2018_DIS_GCS` 폴더를 다운로드합니다.
+2. `tools\build_sd_package.bat`을 실행하거나, 폴더를 `build_sd_package.bat` 위로 드래그 앤 드롭합니다.
+3. 빌드가 끝나면 `sd_output\` 폴더에 생성된 파일 25개(페이로드 20개 + 설치/부팅 스크립트 4개 + `INSTALL_GCS_V1` + 안내문)를 검증된 상태로 얻을 수 있습니다.
+
+### Linux / WSL2 CLI
+
+```bash
+./tools/build_sd_package.sh /path/to/GENESIS_G80_2018_DIS_GCS ./sd_output
+```
+
+빌더는 다음 과정을 자동으로 수행합니다:
+1. 사용자의 `GENESIS_G80_2018_DIS_GCS`에서 `DecryptToPIPE`와 `:decrypt/genesis.keystore`를 로컬 추출
+2. `HU/images/NP/rootfs.img`를 임시 `.ext4`로 복호화(중간 평문 이미지 미생성)
+3. 선언형 패치(`patches/binary_patches.json`, `patches/asound_patch.json`) 적용 및 **15/15 비트-정확 MD5 검증**
+4. `src/hud_bridge/build_and_test.sh`로 `libaa_hud_bridge.so`, `libnavi_tbt_guard.so` 빌드 + 엄격한 32비트 ABI 게이트 + 단위/실제 D-Bus 테스트 실행
+5. 결정론적(deterministic) tar 패키지 생성, `install_gcs_v1.sh`의 빌드 종속 MD5 5개 자동 갱신, **20/20 전체 MD5 검증** 및 `sh -n`/`dash -n` 문법 검사
+
+---
+
+## 차량 설치 및 업그레이드 방법
+
+### 1. 순정 DH 차량 최초 설치
+1. `sd_output/` 안의 **모든 파일**을 기존 DH SD 카드 최상위(루트)에 복사합니다.  
+   *(기존 지도 데이터와 순정 `BIN/APPNAVI`는 절대 삭제하지 마세요.)*
+2. 차량에 SD 카드를 삽입하고 `[설정 → 일반 → SW 정보/업데이트 → 업데이트]`를 누릅니다.
+3. 설치와 자동 재부팅이 완료되면 G80 2018 GCS UI와 Android Auto가 바로 동작합니다.
+
+### 2. 기존 `v1.0` / `v1.1` 설치 차량 업그레이드
+GCS `DHPE` UI의 `AppSettings`는 순정 DH `.lge.upgrade.xml`을 무시하므로 아래 순서로 진행합니다.
+1. SD 카드 최상위에 `sd_output/`의 모든 파일과 함께 빈 파일 **`DISABLE_GCS`** 를 만듭니다.
+2. 1회 리셋/재부팅하면 순정 DH로 부팅됩니다.
+3. `[설정 → 일반 → SW 정보/업데이트 → 업데이트]`를 누릅니다.
+4. 설치기(`install_gcs_v1.sh`)가 자동으로 `DISABLE_GCS`를 `DISABLE_GCS.done`으로 해제하고 **영구 `v1.1`** 로 재부팅합니다.
+
+---
+
+## 비상 복구 & 1-Click 완전 삭제
+
+SD 카드 최상위에 빈 파일을 넣고 재부팅(또는 리셋)하면 화면 먹통 상태에서도 즉시 동작합니다.
+
+| 파일명 | 동작 |
+| :--- | :--- |
+| `DISABLE_GCS` | 오버레이를 건너뛰고 **순정 DH**로 임시 부팅 (오버레이 유지) |
+| `UNINSTALL_GCS` | `/etc/rc.d/rc.sysinit` 원본 복원 + `/usr_data/dh_gcs_v1` 완전 삭제 후 **공장 순정 원복** |
+| `RESET_GCS_WATCHDOG` | 자동 복구 카운터(`.boot_fail_count`)를 0으로 초기화 |
+| `GCS_DIAG` | 콜드부팅 진단 스냅샷을 `proj_logs/v1_cold_boot_diag.txt`에 저장 |
+
+자세한 내용은 [docs/SAFETY_AND_RECOVERY.md](docs/SAFETY_AND_RECOVERY.md)를 참고하세요.
+
+---
+
+## 문서
+
+- [아키텍처 (docs/ARCHITECTURE.md)](docs/ARCHITECTURE.md)
+- [안전장치 및 복구 가이드 (docs/SAFETY_AND_RECOVERY.md)](docs/SAFETY_AND_RECOVERY.md)
+- [알려진 이슈 및 로드맵 (docs/KNOWN_ISSUES.md)](docs/KNOWN_ISSUES.md)
+- [변경 이력 (docs/CHANGELOG.md)](docs/CHANGELOG.md)
+
+---
+
+## English Summary
+
+`genesis-dh-g80-gcs-aa` provides an open-source, DMCA-safe persistent overlay installer, native 32-bit i386 `LD_PRELOAD` HUD/cluster TBT & iPod media bridges, declarative binary patch manifests, and a 1-click PC SD-card package builder to run **2018 G80 GCS (`DHPE.KOR.SOP.03.057`) + Android Auto** on **2014–2015 Genesis DH (DIS 2.0)**.
+
+No proprietary Hyundai/Genesis/LG firmware, binaries, PDFs, or keys are distributed. Supply your own official `GENESIS_G80_2018_DIS_GCS` download from Hyundai Navigation Updater and run `tools/build_sd_package.sh` (or `tools\build_sd_package.bat` on Windows/WSL2). All modifications live inside `/usr_data/dh_gcs_v1` with a single reversible hook line in `/etc/rc.d/rc.sysinit` and 3-layer zero-brick protection (`UNINSTALL_GCS`, `DISABLE_GCS`, 3-strike watchdog).
+
+## License
+
+MIT License — see [LICENSE](LICENSE).

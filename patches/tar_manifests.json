@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "deterministic_mtime": 1700000000,
+  "g80_overlay.tar": {
+    "files": [
+      {
+        "src": "/app/bin/UIStateManagerDaemon",
+        "dst": "app/bin/UIStateManagerDaemon"
+      },
+      {
+        "src": "/app/bin/AppProjection",
+        "dst": "app/bin/AppProjection"
+      },
+      {
+        "src": "/app/bin/ProjectionDaemon",
+        "dst": "app/bin/ProjectionDaemon"
+      },
+      {
+        "src": "/app/bin/iAP2Service",
+        "dst": "app/bin/iAP2Service"
+      },
+      {
+        "src": "/app/bin/airplayutil",
+        "dst": "app/bin/airplayutil"
+      },
+      {
+        "src": "/app/bin/LocationManager",
+        "dst": "app/bin/LocationManager"
+      },
+      {
+        "src": "/app/bin/AppSettings",
+        "dst": "app/bin/AppSettings"
+      },
+      {
+        "src": "/app/bin/AppHomeMenu",
+        "dst": "app/bin/AppHomeMenu"
+      },
+      {
+        "src": "/app/bin/AppMediaPlayer",
+        "dst": "app/bin/AppMediaPlayer"
+      },
+      {
+        "src": "/app/bin/AppBtPhone",
+        "dst": "app/bin/AppBtPhone"
+      },
+      {
+        "src": "/usr/sbin/mdnsd",
+        "dst": "usr_sbin/mdnsd"
+      },
+      {
+        "src": "/usr/lib/libcrypto.so.1.0.0",
+        "dst": "extra_libs/libcrypto.so.1.0.0"
+      },
+      {
+        "src": "/usr/lib/libssl.so.1.0.0",
+        "dst": "extra_libs/libssl.so.1.0.0"
+      },
+      {
+        "src": "/usr/lib/libdns_sd.so",
+        "dst": "extra_libs/libdns_sd.so"
+      },
+      {
+        "src": "/usr/lib/libprotobuf.so.8.0.0",
+        "dst": "extra_libs/libprotobuf.so.8.0.0"
+      },
+      {
+        "src": "/usr/lib/libsamplerate.so.0.1.7",
+        "dst": "extra_libs/libsamplerate.so.0.1.7"
+      },
+      {
+        "src": "/usr/lib/libusb-1.0.so.0.1.0",
+        "dst": "extra_libs/libusb-1.0.so.0.1.0"
+      },
+      {
+        "src": "/usr/lib/libDSP.so",
+        "dst": "extra_libs/libDSP.so"
+      },
+      {
+        "src": "/usr/lib/libHIAS.so.1.0.0",
+        "dst": "extra_libs/libHIAS.so.1.0.0"
+      },
+      {
+        "src": "/usr/lib/libInterleaver.so",
+        "dst": "extra_libs/libInterleaver.so"
+      },
+      {
+        "src": "/usr/lib/libSRC2.so",
+        "dst": "extra_libs/libSRC2.so"
+      },
+      {
+        "src": "/usr/lib/libqmlstatusbarplugin.so",
+        "dst": "extra_libs/libqmlstatusbarplugin.so"
+      },
+      {
+        "src": "/lib/libasound.so.2.0.0",
+        "dst": "extra_libs/libasound.so.2.0.0",
+        "alt_src": [
+          "/usr/lib/libasound.so.2.0.0"
+        ]
+      },
+      {
+        "src": "/etc/version.txt",
+        "dst": "etc/version.txt"
+      },
+      {
+        "src": "/etc/asound.conf",
+        "dst": "etc/asound.conf"
+      },
+      {
+        "src": "/etc/nsswitch.conf",
+        "dst": "etc/nsswitch.conf"
+      },
+      {
+        "src": "/etc/.lge.upgrade.xml",
+        "dst": "etc/.lge.upgrade.xml"
+      },
+      {
+        "src": "/etc/ld.so.conf",
+        "dst": "etc/ld.so.conf"
+      }
+    ],
+    "dirs": [
+      {
+        "src": "/app/share/AppProjection",
+        "dst": "app/share"
+      },
+      {
+        "src": "/app/share/ProjectionDaemon",
+        "dst": "app/share"
+      },
+      {
+        "src": "/app/share/AppSettings",
+        "dst": "app/share"
+      },
+      {
+        "src": "/app/share/AppHomeMenu",
+        "dst": "app/share"
+      },
+      {
+        "src": "/app/share/uistatemanager",
+        "dst": "app/share"
+      },
+      {
+        "src": "/app/share/images",
+        "dst": "app/share"
+      },
+      {
+        "src": "/app/share/AppMediaPlayer",
+        "dst": "app/share"
+      },
+      {
+        "src": "/app/share/AppBtPhone",
+        "dst": "app/share"
+      },
+      {
+        "src": "/app/lib",
+        "dst": "app"
+      },
+      {
+        "src": "/usr/lib/alsa-lib",
+        "dst": "alsa_lib"
+      },
+      {
+        "src": "/usr/lib/qt4/imports/QmlModeAreaWidget",
+        "dst": "qml_imports"
+      },
+      {
+        "src": "/usr/lib/qt4/imports/QmlOptionMenu",
+        "dst": "qml_imports"
+      },
+      {
+        "src": "/usr/lib/qt4/imports/QmlPopUpPlugin",
+        "dst": "qml_imports"
+      },
+      {
+        "src": "/usr/lib/qt4/imports/QmlStatusBar",
+        "dst": "qml_imports"
+      }
+    ],
+    "symlinks": [
+      {
+        "path": "extra_libs/libHIAS.so",
+        "target": "libHIAS.so.1"
+      },
+      {
+        "path": "extra_libs/libHIAS.so.1",
+        "target": "libHIAS.so.1.0.0"
+      },
+      {
+        "path": "extra_libs/libasound.so",
+        "target": "libasound.so.2"
+      },
+      {
+        "path": "extra_libs/libasound.so.2",
+        "target": "libasound.so.2.0.0"
+      },
+      {
+        "path": "extra_libs/libcrypto.so",
+        "target": "libcrypto.so.1.0.0"
+      },
+      {
+        "path": "extra_libs/libprotobuf.so",
+        "target": "libprotobuf.so.8"
+      },
+      {
+        "path": "extra_libs/libprotobuf.so.8",
+        "target": "libprotobuf.so.8.0.0"
+      },
+      {
+        "path": "extra_libs/libsamplerate.so",
+        "target": "libsamplerate.so.0"
+      },
+      {
+        "path": "extra_libs/libsamplerate.so.0",
+        "target": "libsamplerate.so.0.1.7"
+      },
+      {
+        "path": "extra_libs/libssl.so",
+        "target": "libssl.so.1.0.0"
+      },
+      {
+        "path": "extra_libs/libusb-1.0.so",
+        "target": "libusb-1.0.so.0"
+      },
+      {
+        "path": "extra_libs/libusb-1.0.so.0",
+        "target": "libusb-1.0.so.0.1.0"
+      }
+    ]
+  },
+  "g80_patch_v3.tar": {
+    "files": [
+      {
+        "src": "/app/bin/AppMobileTv",
+        "dst": "app/bin/AppMobileTv"
+      },
+      {
+        "src": "/app/bin/AppFileManager",
+        "dst": "app/bin/AppFileManager"
+      },
+      {
+        "src": "/app/bin/AppUserManual",
+        "dst": "app/bin/AppUserManual"
+      },
+      {
+        "src": "/app/bin/AppStandBy",
+        "dst": "app/bin/AppStandBy"
+      },
+      {
+        "src": "/app/bin/AppIBox",
+        "dst": "app/bin/AppIBox"
+      },
+      {
+        "src": "/app/bin/AppGPS",
+        "dst": "app/bin/AppGPS"
+      },
+      {
+        "src": "/app/bin/AppInfo",
+        "dst": "app/bin/AppInfo"
+      },
+      {
+        "src": "/app/bin/AppCamera",
+        "dst": "app/bin/AppCamera"
+      }
+    ],
+    "dirs": [
+      {
+        "src": "/app/share/AppMobileTv",
+        "dst": "app/share"
+      },
+      {
+        "src": "/app/share/AppFileManager",
+        "dst": "app/share"
+      },
+      {
+        "src": "/app/share/AppStandBy",
+        "dst": "app/share"
+      },
+      {
+        "src": "/etc/udev/rules.d",
+        "dst": "etc/udev"
+      }
+    ],
+    "symlinks": []
+  },
+  "g80_manual_v16.tar": {
+    "files": [
+      {
+        "src": "/app/bin/AppUserManual",
+        "dst": "app/bin/AppUserManual"
+      }
+    ],
+    "dirs": [
+      {
+        "src": "/app/share/AppUserManual",
+        "dst": "app/share"
+      }
+    ],
+    "dedupe_symlink": {
+      "duplicate": "app/share/AppUserManual/E_Manual_KR_KO.pdf",
+      "canonical": "app/share/AppUserManual/E_Manual_KR_KO_DH18MY.pdf"
+    },
+    "symlinks": []
+  }
+}

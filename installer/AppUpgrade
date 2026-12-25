@@ -1,0 +1,72 @@
+#!/bin/sh
+# Genesis DH DIS 2.0 Dual-Mode Entry (v1.1 Reusable Installer + Live Dev Runner)
+# - If INSTALL_GCS_V1 marker is present on SD/USB -> runs install_gcs_v1.sh
+# - Otherwise -> runs dh_proj_runner.sh (100% compatible with live dev branch!)
+
+PATH=/sbin:/usr/sbin:/bin:/usr/bin:/app/bin
+export PATH
+
+if ! mkdir /tmp/dh_proj_entry.lock 2>/dev/null; then
+    exit 0
+fi
+
+OUTBASE=""
+for d in /navi /media/front_usb/* /rw_data/media/front_usb/* /media/rear_usb/* /rw_data/media/rear_usb/* /mnt/*; do
+    if [ -f "$d/g80_overlay.tar" ]; then
+        OUTBASE="$d"
+        break
+    fi
+done
+
+if [ -z "$OUTBASE" ]; then
+    for m in $(awk '$3=="vfat"{print $2}' /proc/mounts); do
+        if [ -f "$m/g80_overlay.tar" ]; then
+            OUTBASE="$m"
+            break
+        fi
+    done
+fi
+
+if [ -z "$OUTBASE" ]; then
+    rmdir /tmp/dh_proj_entry.lock 2>/dev/null
+    exit 1
+fi
+
+mount -n -o remount,rw "$OUTBASE" 2>/dev/null || mount -o remount,rw "$OUTBASE" 2>/dev/null || true
+
+LOGDIR="$OUTBASE/proj_logs"
+mkdir -p "$LOGDIR" 2>/dev/null
+
+MODE="live"
+RUNNER_SRC="$OUTBASE/dh_proj_runner.sh"
+RUNNER_LOG="$LOGDIR/00_runner.log"
+
+if [ -f "$OUTBASE/install_gcs_v1.sh" ] && \
+   ( [ -e "$OUTBASE/INSTALL_GCS_V1" ] || [ -e "$OUTBASE/INSTALL_GCS_V1.txt" ] || [ -e "$OUTBASE/INSTALL_GCS_V1.TXT" ] || [ -e "$OUTBASE/install_gcs_v1" ] ); then
+    MODE="install_v1"
+    RUNNER_SRC="$OUTBASE/install_gcs_v1.sh"
+    RUNNER_LOG="$LOGDIR/install_v1_console.log"
+fi
+
+{
+    echo "=== AppUpgrade Dual-Mode Triggered: $(date) ==="
+    echo "MODE=$MODE PID=$$ OUTBASE=$OUTBASE SRC=$RUNNER_SRC ARGS=$@"
+} > "$LOGDIR/00_entry.log" 2>&1
+
+cp -f "$RUNNER_SRC" /tmp/dh_active_runner.sh
+chmod 755 /tmp/dh_active_runner.sh
+sync
+
+if command -v setsid >/dev/null 2>&1; then
+    setsid /bin/sh /tmp/dh_active_runner.sh "$OUTBASE" </dev/null >"$RUNNER_LOG" 2>&1 &
+else
+    nohup /bin/sh /tmp/dh_active_runner.sh "$OUTBASE" </dev/null >"$RUNNER_LOG" 2>&1 &
+fi
+
+# Hold AppUpgrade so stock AppSettings does not trigger premature reboot
+if [ "$MODE" = "install_v1" ]; then
+    sleep 600
+else
+    sleep 300
+fi
+exit 0

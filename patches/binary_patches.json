@@ -1,0 +1,983 @@
+{
+  "schema_version": 1,
+  "target_release": "v1.1",
+  "target_firmware": "GENESIS_G80_2018_DIS_GCS (DHPE.KOR.SOP.03.057)",
+  "keystore": {
+    "source": "AppUpgrade",
+    "resource_name": ":decrypt/genesis.keystore",
+    "size": 131072,
+    "md5": "bb84604f489552172907c64c43a723e3"
+  },
+  "upgrade_xml": {
+    "output_name": "g80_18_upgrade.xml",
+    "source_path": ".lge.upgrade.xml",
+    "size": 2878,
+    "md5": "a2d1f949c34a4f6dda7fd38ad277fcc5"
+  },
+  "patches": [
+    {
+      "output_name": "UIStateManagerDaemon_v28",
+      "source_type": "rootfs",
+      "source_path": "/app/bin/UIStateManagerDaemon",
+      "description": "DH18MY BDVer=5, CarPlay/AA enable, WDT/CPU fixes, audio/HMI & cluster routing patches (v4->v28)",
+      "stock_size": 2864708,
+      "stock_md5": "de7c73b4671218dffea70ae4586be896",
+      "stock_sha256": "39d3c6574a42d1ecaa2f443dfd889a0e42c47ba9866850756dc2f4f7e4cdb5a3",
+      "patched_md5": "f663b2f20b7b9cd1309d459e58469df1",
+      "patched_sha256": "488426b13a1be537201324add0295bc6ce22ffb37d4d85f2651a81f955012f93",
+      "spans": [
+        {
+          "offset": 442627,
+          "old": "0f84b7000000",
+          "new": "909090909090"
+        },
+        {
+          "offset": 443018,
+          "old": "0f84b7000000",
+          "new": "909090909090"
+        },
+        {
+          "offset": 444416,
+          "old": "8b93a412",
+          "new": "ba050000"
+        },
+        {
+          "offset": 444421,
+          "old": "00",
+          "new": "90"
+        },
+        {
+          "offset": 452528,
+          "old": "e8bb34fbff",
+          "new": "b001909090"
+        },
+        {
+          "offset": 452997,
+          "old": "e8e632fbff",
+          "new": "b001909090"
+        },
+        {
+          "offset": 475144,
+          "old": "7f13",
+          "new": "9090"
+        },
+        {
+          "offset": 479694,
+          "old": "00",
+          "new": "01"
+        },
+        {
+          "offset": 479698,
+          "old": "00",
+          "new": "01"
+        },
+        {
+          "offset": 482195,
+          "old": "66c745d420008b9564ffffff891424e81d5ef9ff89c6c7442404ffffffffc70424109f2708e8274bf9ff8945c48d45c08d55d489542418c74424140a000000c7442410000000008974240889f2c1fa1f8954240c8d55c489542404890424e83e4af9ff8d6424fcc7442408200000008d45c0894424048b83dc110000890424e81d49f9ff8b45c0f0ff080f95c284d2750b8b45c0890424e8e55bf9ff8b45c4f0ff080f95c284d275258b45c4890424e8cd5bf9ffeb18",
+          "new": "8b9564ffffffc744240401000000891424e8cb41f9ffe9b30000009090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090"
+        },
+        {
+          "offset": 850207,
+          "old": "20",
+          "new": "02"
+        },
+        {
+          "offset": 850392,
+          "old": "8b909c1600",
+          "new": "817d0cc123"
+        },
+        {
+          "offset": 850398,
+          "old": "83ba8c000000037409",
+          "new": "00742f8b909c160000"
+        },
+        {
+          "offset": 850409,
+          "old": "94",
+          "new": "8c"
+        },
+        {
+          "offset": 850414,
+          "old": "75208b80a416",
+          "new": "740983ba9400"
+        },
+        {
+          "offset": 850422,
+          "old": "890424e8a0fa0a",
+          "new": "0375178b80a416"
+        },
+        {
+          "offset": 850430,
+          "old": "8b4308c780841800",
+          "new": "00890424e897fa0a"
+        },
+        {
+          "offset": 850439,
+          "old": "00000000e9ae0d0000",
+          "new": "ebaa90909090909090"
+        },
+        {
+          "offset": 850545,
+          "old": "20",
+          "new": "02"
+        },
+        {
+          "offset": 1137410,
+          "old": "5e02",
+          "new": "e314"
+        },
+        {
+          "offset": 1142738,
+          "old": "c7442404ffffff",
+          "new": "83fe3b0f84b3f7"
+        },
+        {
+          "offset": 1142746,
+          "old": "c70424ecde2808e8fe36efff8945bcc7442408020000008d45bc894424048b43148b80dc110000890424e82b35efff8b45bcf0ff080f95c284d2750b8b45bc890424e8f347efff",
+          "new": "ff83fe3a0f84aaf7ffffe9380000008d42c683f8010f860beeffffe96aedffff90908b450c8d50c683fa010f86bde6000039f8e99ee60000909090909090909090909090909090"
+        },
+        {
+          "offset": 1201510,
+          "old": "7562",
+          "new": "9090"
+        },
+        {
+          "offset": 1201835,
+          "old": "8b450c39f8",
+          "new": "e94c19ffff"
+        },
+        {
+          "offset": 1695801,
+          "old": "20",
+          "new": "02"
+        },
+        {
+          "offset": 1696533,
+          "old": "20",
+          "new": "02"
+        },
+        {
+          "offset": 1697312,
+          "old": "20",
+          "new": "02"
+        }
+      ]
+    },
+    {
+      "output_name": "AppProjection_v28",
+      "source_type": "rootfs",
+      "source_path": "/app/bin/AppProjection",
+      "description": "AA/CarPlay projection launch, media autoplay/OSD/audio focus & priority integration (v19->v28)",
+      "stock_size": 1322752,
+      "stock_md5": "152b02fc6d1b959612c31fd264936959",
+      "stock_sha256": "4a0e5bef5b4d5aafb81b6b48307c68ab316d7876167e0082eb29814a9decfb4f",
+      "patched_md5": "2a61bce14aac410c39f15613db618553",
+      "patched_sha256": "4cdfe12d0fd4e361c29446b2047b8c38468841c7a55276aa78cba2228978f3ec",
+      "spans": [
+        {
+          "offset": 132,
+          "old": "f41e",
+          "new": "0020"
+        },
+        {
+          "offset": 136,
+          "old": "f41e",
+          "new": "0020"
+        },
+        {
+          "offset": 168,
+          "old": "1c25",
+          "new": "0027"
+        },
+        {
+          "offset": 479011,
+          "old": "2000",
+          "new": "0002"
+        },
+        {
+          "offset": 481183,
+          "old": "2000",
+          "new": "0002"
+        },
+        {
+          "offset": 499469,
+          "old": "f7f5f8ff",
+          "new": "7f800c00"
+        },
+        {
+          "offset": 499477,
+          "old": "2000",
+          "new": "0002"
+        },
+        {
+          "offset": 499660,
+          "old": "6400",
+          "new": "ac0d"
+        },
+        {
+          "offset": 499678,
+          "old": "01",
+          "new": "00"
+        },
+        {
+          "offset": 501760,
+          "old": "04edf8ff",
+          "new": "8c770c00"
+        },
+        {
+          "offset": 501768,
+          "old": "2000",
+          "new": "0002"
+        },
+        {
+          "offset": 505552,
+          "old": "8d6424e48b442420",
+          "new": "e92b680c00909090"
+        },
+        {
+          "offset": 511065,
+          "old": "2000",
+          "new": "0002"
+        },
+        {
+          "offset": 511272,
+          "old": "f4fdffff",
+          "new": "b4520c00"
+        },
+        {
+          "offset": 511743,
+          "old": "2000",
+          "new": "0002"
+        },
+        {
+          "offset": 512219,
+          "old": "29c4f8ff",
+          "new": "b14e0c00"
+        },
+        {
+          "offset": 512227,
+          "old": "2000",
+          "new": "0002"
+        },
+        {
+          "offset": 512702,
+          "old": "2000",
+          "new": "0002"
+        },
+        {
+          "offset": 512829,
+          "old": "0f84bd040000",
+          "new": "909090909090"
+        },
+        {
+          "offset": 541988,
+          "old": "0f860e3f",
+          "new": "e9c70200"
+        },
+        {
+          "offset": 541993,
+          "old": "00",
+          "new": "90"
+        },
+        {
+          "offset": 552435,
+          "old": "0f843f160000",
+          "new": "909090909090"
+        },
+        {
+          "offset": 553127,
+          "old": "5d24f8ff",
+          "new": "e5ae0b00"
+        },
+        {
+          "offset": 553135,
+          "old": "2000",
+          "new": "0002"
+        },
+        {
+          "offset": 611930,
+          "old": "2000",
+          "new": "0002"
+        },
+        {
+          "offset": 617698,
+          "old": "0f85d701",
+          "new": "e9e00100"
+        },
+        {
+          "offset": 617703,
+          "old": "00",
+          "new": "90"
+        },
+        {
+          "offset": 649926,
+          "old": "2000",
+          "new": "0002"
+        },
+        {
+          "offset": 662712,
+          "old": "f4",
+          "new": "90"
+        },
+        {
+          "offset": 663036,
+          "old": "f4",
+          "new": "90"
+        },
+        {
+          "offset": 667148,
+          "old": "ffff",
+          "new": "0fe0"
+        },
+        {
+          "offset": 667159,
+          "old": "6f",
+          "new": "65"
+        },
+        {
+          "offset": 667208,
+          "old": "f4",
+          "new": "90"
+        },
+        {
+          "offset": 667372,
+          "old": "f4",
+          "new": "90"
+        },
+        {
+          "offset": 681823,
+          "old": "891c2466c74424362000",
+          "new": "e94cb809009090909090"
+        },
+        {
+          "offset": 1318656,
+          "old": "00000000000000000000000000",
+          "new": "5589e5535683ec188b5d08be04"
+        },
+        {
+          "offset": 1318672,
+          "old": "00000000000000000000000000",
+          "new": "8b43743d60ab1808745b837808"
+        },
+        {
+          "offset": 1318686,
+          "old": "000000000000000000",
+          "new": "7e55ba80c51808833a"
+        },
+        {
+          "offset": 1318696,
+          "old": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "new": "750dc70260ab1808f0ff0560ab18088d4374890424c744240480c51808e8ce81ecff84c075278d4374c7042480c5180889442404e8378cecff8b431885c07408890424e8488fecffbe03"
+        },
+        {
+          "offset": 1318773,
+          "old": "00000000000000000000000000000000000000000000",
+          "new": "8b433489042489742404e80cb0f5ff83c4185e5b5dc3"
+        },
+        {
+          "offset": 1318800,
+          "old": "0000000000000000000000000000",
+          "new": "e87375ecffc6401c0180481902c3"
+        },
+        {
+          "offset": 1318816,
+          "old": "000000000000000000000000",
+          "new": "50e8aa2ef3ff58e974abf3ff"
+        },
+        {
+          "offset": 1318832,
+          "old": "0000000000000000",
+          "new": "891c24c744240401"
+        },
+        {
+          "offset": 1318843,
+          "old": "00000000000000000000000000000000000000000000",
+          "new": "e81876ecff84c00f852849f6ff891c2466c744243620"
+        },
+        {
+          "offset": 1318866,
+          "old": "0000000000",
+          "new": "e99247f6ff"
+        },
+        {
+          "offset": 1318880,
+          "old": "00000000000000000000000000",
+          "new": "8b442404837864027414807844"
+        },
+        {
+          "offset": 1318894,
+          "old": "000000000000",
+          "new": "750e80b88807"
+        },
+        {
+          "offset": 1318903,
+          "old": "0000000000000000",
+          "new": "7505e9a2ffffffc3"
+        }
+      ]
+    },
+    {
+      "output_name": "APPNAVI_v24",
+      "source_type": "update_dir",
+      "source_path": "BIN/APPNAVI",
+      "description": "Navigation compatibility, frame pacing, and HUD/cluster TBT coexistence patches (v13->v24)",
+      "stock_size": 5993104,
+      "stock_md5": "e248deb8c479fc68d8f7d3611497c3d5",
+      "stock_sha256": "7aa23ee2555c8463c29481db4d1a9e26826c009052d7184ef823f9c2843a7d79",
+      "patched_md5": "f346209069c989cb18074f8ab30faaa6",
+      "patched_sha256": "d330ba35238d6d0ba5d19e70294285435b9791b4f9bcdc551516e6f5e8b7ca87",
+      "spans": [
+        {
+          "offset": 146497,
+          "old": "0f84d906",
+          "new": "e9da0600"
+        },
+        {
+          "offset": 146502,
+          "old": "00",
+          "new": "90"
+        },
+        {
+          "offset": 148263,
+          "old": "7457",
+          "new": "9090"
+        },
+        {
+          "offset": 3871359,
+          "old": "5f",
+          "new": "2d"
+        }
+      ]
+    },
+    {
+      "output_name": "dhavn_wm_v18",
+      "source_type": "rootfs",
+      "source_path": "/usr/sbin/dhavn_wm",
+      "description": "DH18MY GCS statusbar/OSD hw_type=5, Drive Mode popup restore with G80 text color (v11->v18)",
+      "stock_size": 1749372,
+      "stock_md5": "301ac2a04dec1394af325c3f7b201290",
+      "stock_sha256": "b586b7ad67f3b7fd6b7164fb7fb35ee06f1fac72f9dae33e9ba21f3075536c5d",
+      "patched_md5": "7d93af85176189736851bfcac8a7af7a",
+      "patched_sha256": "59abc12ed7d3570f262063d8f5f7f25f92170b9b437d1cd9ddd03d8197497e3f",
+      "spans": [
+        {
+          "offset": 132,
+          "old": "ea93",
+          "new": "00a0"
+        },
+        {
+          "offset": 136,
+          "old": "ea93",
+          "new": "00a0"
+        },
+        {
+          "offset": 31665,
+          "old": "e88a30",
+          "new": "b80500"
+        },
+        {
+          "offset": 210463,
+          "old": "86f7ffff",
+          "new": "155f1700"
+        },
+        {
+          "offset": 210632,
+          "old": "ddf6ffff",
+          "new": "895e1700"
+        },
+        {
+          "offset": 210847,
+          "old": "1d29fdff",
+          "new": "cf5d1700"
+        },
+        {
+          "offset": 212227,
+          "old": "b923fdff",
+          "new": "8a581700"
+        },
+        {
+          "offset": 409960,
+          "old": "00a708",
+          "new": "70141f"
+        },
+        {
+          "offset": 409964,
+          "old": "a4a708",
+          "new": "a1141f"
+        },
+        {
+          "offset": 410264,
+          "old": "f3b008",
+          "new": "3b141f"
+        },
+        {
+          "offset": 1741824,
+          "old": "000000000000000000",
+          "new": "53515283ec04c60424"
+        },
+        {
+          "offset": 1741834,
+          "old": "0000",
+          "new": "b805"
+        },
+        {
+          "offset": 1741839,
+          "old": "0000000000000000000000000000",
+          "new": "31c931d2cd8085c0781789c3b803"
+        },
+        {
+          "offset": 1741856,
+          "old": "00000000",
+          "new": "89e1ba01"
+        },
+        {
+          "offset": 1741863,
+          "old": "00000000",
+          "new": "cd80b806"
+        },
+        {
+          "offset": 1741870,
+          "old": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "new": "cd800fb6042483c4045a595bc35053bbb0151f08e8b9ffffff3c4a74173c4d74133c4974163c4b74123c4c740e5b58e9919ce9ff5b58e9c39ae9ff5b58e9af9de9ff5053bbbc151f08e884ffffff3c1074133c14740f3c0a74123c0b740e5b58e96d92e9ff5b58e9299ee9ff5b58e9458fe9ff5053bbc8151f08e853ffffff3c1174075b58e9ec92e9ff5b58e9a898e9ff5589e550515256575383ec64c745e0"
+        },
+        {
+          "offset": 1742034,
+          "old": "000000000000000000000000000000000000000000000000000000000000000000000000",
+          "new": "c7442404ffffffff890424e8aecbe5ff8945e48d55e08d45e48d75ac8954240cc7442408"
+        },
+        {
+          "offset": 1742074,
+          "old": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "new": "89442404893424e81ad2e5ff8b433c89742404890424e80bd3e5ff893424e8e3d6e5ff8b45e4f0ff087508890424e863d9e5ff83c4645b5f5e5a59585dc3b8d4151f08833d482d1f08"
+        },
+        {
+          "offset": 1742148,
+          "old": "00000000000000000000000000000000000000000000000000000000",
+          "new": "7505b8f5151f08e86fffffffe95498e8ffb81c161f08833d482d1f08"
+        },
+        {
+          "offset": 1742177,
+          "old": "0000000000000000000000000000000000000000000000000000000000",
+          "new": "7505b83b161f08e852ffffffe93798e8ff50b860161f08833d482d1f08"
+        },
+        {
+          "offset": 1742207,
+          "old": "000000000000000000000000000000000000000000000000000000000000",
+          "new": "7505b87e161f08e834ffffff58e92fcbe5ff50b8a2161f08833d482d1f08"
+        },
+        {
+          "offset": 1742238,
+          "old": "0000000000000000000000000000000000000000000000000000000000",
+          "new": "7505b8c2161f08e815ffffff58e910cbe5ff2f746d702f2e64685f706d"
+        },
+        {
+          "offset": 1742268,
+          "old": "0000000000000000000000",
+          "new": "2f746d702f2e64685f6d30"
+        },
+        {
+          "offset": 1742280,
+          "old": "0000000000000000000000",
+          "new": "2f746d702f2e64685f6d31"
+        },
+        {
+          "offset": 1742292,
+          "old": "0000000000000000000000000000000000000000000000000000000000000000",
+          "new": "3a696d616765732f6f73642f69636f5f64726976655f6e6f726d616c2e706e67"
+        },
+        {
+          "offset": 1742325,
+          "old": "0000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "new": "3a696d616765732f6f73642f69636f5f64726976655f6e6f726d616c5f6e6f6563732e706e67"
+        },
+        {
+          "offset": 1742364,
+          "old": "000000000000000000000000000000000000000000000000000000000000",
+          "new": "3a696d616765732f6f73642f69636f5f64726976655f736e6f772e706e67"
+        },
+        {
+          "offset": 1742395,
+          "old": "000000000000000000000000000000000000000000000000000000000000000000000000",
+          "new": "3a696d616765732f6f73642f69636f5f64726976655f736e6f775f6e6f6563732e706e67"
+        },
+        {
+          "offset": 1742432,
+          "old": "0000000000000000000000000000000000000000000000000000000000",
+          "new": "3a696d616765732f6f73642f69636f5f64726976655f65636f2e706e67"
+        },
+        {
+          "offset": 1742462,
+          "old": "0000000000000000000000000000000000000000000000000000000000000000000000",
+          "new": "3a696d616765732f6f73642f69636f5f64726976655f65636f5f6e6f6563732e706e67"
+        },
+        {
+          "offset": 1742498,
+          "old": "00000000000000000000000000000000000000000000000000000000000000",
+          "new": "3a696d616765732f6f73642f69636f5f64726976655f73706f72742e706e67"
+        },
+        {
+          "offset": 1742530,
+          "old": "00000000000000000000000000000000000000000000000000000000000000000000000000",
+          "new": "3a696d616765732f6f73642f69636f5f64726976655f73706f72745f6e6f6563732e706e67"
+        },
+        {
+          "offset": 1747220,
+          "old": "e49c",
+          "new": "089d"
+        },
+        {
+          "offset": 1747316,
+          "old": "4c",
+          "new": "70"
+        }
+      ]
+    },
+    {
+      "output_name": "AppSettings_v11",
+      "source_type": "rootfs",
+      "source_path": "/app/bin/AppSettings",
+      "description": "Sound freeze fixes (v8) + SystemInfo.Model DH18MY GCS Settings",
+      "stock_size": 1320868,
+      "stock_md5": "8d59494d6f993bc741c060ed287ad446",
+      "stock_sha256": "0b0ef12b2f26749480adc6d662b5a464799e11ff5e12d7e6b24be3ca347f23f0",
+      "patched_md5": "78dd89d65b1bd67bc5bb28b70ecb48d3",
+      "patched_sha256": "c7719b2e9deb58d25aa15478fd137a6fb3ffeb08989223ef5c2d4ea3b8b6a255",
+      "spans": [
+        {
+          "offset": 399072,
+          "old": "55",
+          "new": "c3"
+        },
+        {
+          "offset": 611033,
+          "old": "e882fdffff",
+          "new": "9090909090"
+        },
+        {
+          "offset": 774017,
+          "old": "0fbe580d",
+          "new": "31dbb302"
+        },
+        {
+          "offset": 774023,
+          "old": "0fbe7810",
+          "new": "6a055f90"
+        },
+        {
+          "offset": 784364,
+          "old": "0fb6580d0fb65010",
+          "new": "31dbb30231d2b205"
+        }
+      ]
+    },
+    {
+      "output_name": "AppHomeMenu_v11",
+      "source_type": "rootfs",
+      "source_path": "/app/bin/AppHomeMenu",
+      "description": "CarPlay/AA Home menu enable + HW=DHPE(2)/BDVer=5(DH18MY) GCS Home UI",
+      "stock_size": 470544,
+      "stock_md5": "9b16cd0efa31bbb67c5289647fe90b3a",
+      "stock_sha256": "f68a9cf02f4a3d8e002c253aeabd90be0f691194f513055cc4a4c35bee229b22",
+      "patched_md5": "7c0777dfa50725bdf30846574918b866",
+      "patched_sha256": "a6838477d24793bdcb30ed7d6d3b669602223d77c7ec68123d37d0fa93adb7e8",
+      "spans": [
+        {
+          "offset": 29014,
+          "old": "209588feffff",
+          "new": "909090909090"
+        },
+        {
+          "offset": 166432,
+          "old": "89f8",
+          "new": "b001"
+        },
+        {
+          "offset": 304470,
+          "old": "0f44d8",
+          "new": "909090"
+        },
+        {
+          "offset": 308323,
+          "old": "0fb670100fb6400d",
+          "new": "be05000000b00290"
+        }
+      ]
+    },
+    {
+      "output_name": "AppBtPhone_v11",
+      "source_type": "rootfs",
+      "source_path": "/app/bin/AppBtPhone",
+      "description": "HW=DHPE(2)/BDVer=5(DH18MY) GCS BT Phone variant",
+      "stock_size": 2212144,
+      "stock_md5": "da8754355b66e0c0baa461683ef4b0d0",
+      "stock_sha256": "93ff8175b6974735ba3b7b4a7fef6637966da59c51ec1db73692ae021de8c96f",
+      "patched_md5": "76030e02be83b9a3dbc32c0fac62c6b2",
+      "patched_sha256": "6d77a46a94263cec90afaffcb066a9f86d78ab135d400ccfadc3d7e5d523bf5d",
+      "spans": [
+        {
+          "offset": 138770,
+          "old": "0fb648100fb6400d",
+          "new": "31c9b10531c0b002"
+        }
+      ]
+    },
+    {
+      "output_name": "AppStandBy_v11",
+      "source_type": "rootfs",
+      "source_path": "/app/bin/AppStandBy",
+      "description": "DH18MY + evv=2 (DHPE) for GCS standby logo & clock",
+      "stock_size": 244412,
+      "stock_md5": "7e6df609dd0429a6b3216eff7aa2df0b",
+      "stock_sha256": "0431ecd0d5de82104213dd817fa986356f8fe85b4b10dd315887f421f2ffbc8a",
+      "patched_md5": "843e3562b38ef187c4120ef57c6401c9",
+      "patched_sha256": "210bb396d5a75d02735ad2f58fdf48adc2a0afc18e387c5aa8f2d336736c8ea0",
+      "spans": [
+        {
+          "offset": 78003,
+          "old": "0fb670100fb6400d",
+          "new": "be05000000b00290"
+        },
+        {
+          "offset": 132559,
+          "old": "21c6",
+          "new": "9090"
+        },
+        {
+          "offset": 132727,
+          "old": "8b8534feffff",
+          "new": "b80200000090"
+        }
+      ]
+    },
+    {
+      "output_name": "libqmlstatusbarplugin_v13.so",
+      "source_type": "rootfs",
+      "source_path": "/usr/lib/libqmlstatusbarplugin.so",
+      "description": "GCS statusbar plugin compatibility patch",
+      "stock_size": 397748,
+      "stock_md5": "3295a1c5685ae0b0067daaf904e06c15",
+      "stock_sha256": "2f7deb7e48ef92947bb130621bf807730cc28d11d7159dd5f7db0a2e4d894a75",
+      "patched_md5": "9b985995dc368083332c05eae58efde0",
+      "patched_sha256": "5f44fdbb4b81bc9831ffdec91444a1289a487c2d09e8ed17397eb5eeb0ee3a95",
+      "spans": [
+        {
+          "offset": 395572,
+          "old": "dc0f",
+          "new": "0010"
+        },
+        {
+          "offset": 395668,
+          "old": "44",
+          "new": "68"
+        }
+      ]
+    },
+    {
+      "output_name": "liblinux-head-unit_v21.so",
+      "source_type": "rootfs",
+      "source_path": "/app/lib/liblinux-head-unit.so",
+      "description": "Android Auto head unit audio/media/focus/disconnect stability fixes (v5->v21)",
+      "stock_size": 193380,
+      "stock_md5": "591905dc320480c11731531e61d3e1e9",
+      "stock_sha256": "f75a1048ce42c800e966a001612ea5dafcac50c4975470368f68266118850b56",
+      "patched_md5": "472f05d099cbf61c70d4513d596cbf49",
+      "patched_sha256": "a560ff5b198b77d5e6e55a539dda5a09ba05f824b89ddf8fb1e7e9a6490eaceb",
+      "spans": [
+        {
+          "offset": 56098,
+          "old": "00000000",
+          "new": "ffffffff"
+        },
+        {
+          "offset": 56144,
+          "old": "5589e590905dc390908db4260000",
+          "new": "c3e82afeffff81c3161d0200eb03"
+        },
+        {
+          "offset": 56160,
+          "old": "5589e590905dc390908db426000000005589e590905dc390908db426000000",
+          "new": "c38b55088b5204ff751050ff720ceb118b44240883f8ff74075589e553ebd2"
+        },
+        {
+          "offset": 56192,
+          "old": "5589e590905dc390908db42600000000",
+          "new": "c3e87af8ffff8b5dfcc9c39090909090"
+        },
+        {
+          "offset": 57149,
+          "old": "8b55088b450cc744240801000000894424048b42048b400c890424e8a3f4ffff",
+          "new": "837d0cff0f85160000008b55088b42046a016a00ff700ce8a7f4ffff90909090"
+        },
+        {
+          "offset": 59126,
+          "old": "3c",
+          "new": "1e"
+        },
+        {
+          "offset": 59182,
+          "old": "f0",
+          "new": "be"
+        },
+        {
+          "offset": 59207,
+          "old": "3c",
+          "new": "1e"
+        },
+        {
+          "offset": 59329,
+          "old": "3c",
+          "new": "1e"
+        },
+        {
+          "offset": 97626,
+          "old": "64",
+          "new": "03"
+        },
+        {
+          "offset": 97672,
+          "old": "64",
+          "new": "03"
+        },
+        {
+          "offset": 133320,
+          "old": "3c0174",
+          "new": "a80375"
+        },
+        {
+          "offset": 135494,
+          "old": "3c0174",
+          "new": "a80375"
+        }
+      ]
+    },
+    {
+      "output_name": "libAAPMediaFramework_v21.so",
+      "source_type": "rootfs",
+      "source_path": "/app/lib/libAAPMediaFramework.so",
+      "description": "Android Auto media framework autoplay/pause/resume & notification fixes (v20->v21)",
+      "stock_size": 86124,
+      "stock_md5": "e96ba5da8c438cbefefad1c0ce8dd694",
+      "stock_sha256": "5d76448195fcfa466e8c8174bb2c36e637ef04e20171c498868bfe1c5df57b86",
+      "patched_md5": "39557e489e5bffa344d69e2378910364",
+      "patched_sha256": "7a0a9fcdf6de8fbe2e1508dcb4eb4b1e92fa87a61913f5f23ff8cb296e317cb3",
+      "spans": [
+        {
+          "offset": 69626,
+          "old": "63",
+          "new": "6d"
+        },
+        {
+          "offset": 69628,
+          "old": "70733d22766964656f2f782d68323634222021204d6978566964656f4465636f646572483236342021",
+          "new": "782d62797465733d33323736382069732d6c6976653d3120636170733d766964656f2f782d68323634"
+        },
+        {
+          "offset": 69670,
+          "old": "7175657565206d61782d73697a652d62797465733d313030303030302021204d6978566964656f53696e6b206e616d653d67616c73696e6b",
+          "new": "21204d6978566964656f4465636f646572483236342021204d6978566964656f53696e6b206e616d653d67616c73696e6b2073796e633d30"
+        }
+      ]
+    },
+    {
+      "output_name": "libiPodController_v6.so",
+      "source_type": "rootfs",
+      "source_path": "/app/lib/libiPodController.so.1.0.0",
+      "description": "iPod controller compatibility fix",
+      "stock_size": 2480228,
+      "stock_md5": "91eef39b38e0b51b8431aaf6f93c1ebb",
+      "stock_sha256": "43a521fcbd1f6c8c7296ef2d8621fad85a59789fb8d09a9b8ffcf7c7cb407099",
+      "patched_md5": "c0e1a1d757be549b776a83a2f260971b",
+      "patched_sha256": "810460d9b767d81988068b0ab46e90e80912879e468f337533f1ec26422681c7",
+      "spans": [
+        {
+          "offset": 1576048,
+          "old": "5531c0",
+          "new": "31c0c3"
+        }
+      ]
+    },
+    {
+      "output_name": "librpmclient_v17.so",
+      "source_type": "rootfs",
+      "source_path": "/app/lib/librpmclient.so.1.0.0",
+      "description": "Cross-process audio resource/volume label & mixer state arbitration (/tmp/.dh_pm/.dh_m0/.dh_m1)",
+      "stock_size": 57888,
+      "stock_md5": "3732a8496e27a218cefd22aeba153a4e",
+      "stock_sha256": "4977b557f0065ad774235879d9002017125548865e88b370ea1a8b897c20befc",
+      "patched_md5": "b6dc874e65ff01ffb5cd8efa24885625",
+      "patched_sha256": "a9917b84e713ef562b6c5f714a8fd5d04deae0db30d37ad73456a0f3283521d6",
+      "spans": [
+        {
+          "offset": 20502,
+          "old": "e2e8ffff",
+          "new": "d0060000"
+        },
+        {
+          "offset": 20706,
+          "old": "e6e7ffff",
+          "new": "53050000"
+        },
+        {
+          "offset": 21872,
+          "old": "5589e557568d45b453e862eaffff81c3f29400008d6424848db38ac4ffff890424e8a6e9ffff8d6424fcc7442404ffffffff893424e8a2e7ffff8945b88d7db88d45bc8d55b4897c240889542404890424e8e6e1ffff83ec048b45bcf0ff080f95c284d20f848e0100",
+          "new": "c390909090909090909090909090909053515283ec04880424b805000000b941020000bab6010000cd8085c0781789c3b80400000089e1ba01000000cd80b806000000cd8083c4045a595bc353515283ec04c6042400b80500000031c931d2cd8085c0781789c3b803"
+        },
+        {
+          "offset": 21978,
+          "old": "8b45b8f0ff080f95c284d20f84dd01",
+          "new": "000089e1ba01000000cd80b8060000"
+        },
+        {
+          "offset": 21994,
+          "old": "008d8364c6ffffc7442404ffffffff890424e84be7ffff8945c08d7dd88d45c0893c2489442404e8a6e2ffff8b45c0f0ff080f95c284d20f84910100008d45c4893c2489442404c745c416000000e82fe4ffff893c24e897e5ffff83fa000f8e8a01",
+          "new": "cd800fb6042483c4045a595bc3505152538b54241c8b4d0ce8000000005b8d9b4b01000083f947741d83f949721183f94d770c88c8e85cffffffc60261eb0730c0e850ffffff5b5a5958e983e3ffff837c240861751c53e8000000005b8d9b0c0100"
+        },
+        {
+          "offset": 22093,
+          "old": "00893c24e846e4ffff8d55e0897c2404891424e827e9ffffc744",
+          "new": "e86affffff5b3c4972053c4d7701c3e96be2ffff505152538b54"
+        },
+        {
+          "offset": 22120,
+          "old": "04ffffffff89342466c745b22000e8d1e6ffff8945cc8d55b48d45cc89542404894424088d45d0890424e815e1ffff8d6424fc",
+          "new": "1c8b0ae8000000005b83f910742583f914742083f90a741b83f90b741683f900742683f911743083f90e742b83f901743beb46"
+        },
+        {
+          "offset": 22172,
+          "old": "8399c4ffffc7442404ff",
+          "new": "9bee00000088c8e8d8fe"
+        },
+        {
+          "offset": 22184,
+          "old": "ff890424e89be6ffff8945c88d75d48d45b28d55d089442410c744240c000000008d45c88954240889442404893424e880e2ffff8d6424fc8d55e089742404891424e81de2ffff8b550c89042489542404e80ee2ffff8b45d4f0ff080f95c284d20f84990000008b45c8f0ff080f95c284d2747c8b45d0f0ff080f95c284d2745f8b45ccf0ff080f95c284d27442893c24e89ee7ff",
+          "new": "c70200000000eb318d9bee00000030c0e8c3feffffeb228d9bfa00000088c8e8b4feffffc70201000000eb0d8d9bfa000000b001e89ffeffff5b5a5958e9d2e2ffff50538b442410e8000000005b83f800740783f801741feb368d9b69000000e8affeffff3c1074233c14741f3c0a741b3c0b7417eb198d9b75000000e892feffff3c1174063c0e7402eb04894424105b58e9bde1"
+        },
+        {
+          "offset": 22334,
+          "old": "8d45e0890424e893e1ffff893c24e85be4ff",
+          "new": "ff508b44241080380f7203c6000058e96ae2"
+        },
+        {
+          "offset": 22353,
+          "old": "8d55b4891424e8d0e5ffff8d65f45b5e5f5dc38d7426008b45bc890424e809e0ffffe962fe",
+          "new": "ff2f746d702f2e64685f706d002f746d702f2e64685f6d30002f746d702f2e64685f6d3100"
+        },
+        {
+          "offset": 35621,
+          "old": "93ae",
+          "new": "16cc"
+        },
+        {
+          "offset": 35700,
+          "old": "44ae",
+          "new": "e9ca"
+        },
+        {
+          "offset": 35966,
+          "old": "3aad",
+          "new": "75c9"
+        }
+      ]
+    }
+  ]
+}

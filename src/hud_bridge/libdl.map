@@ -1,0 +1,10 @@
+GLIBC_2.0 {
+    global:
+        dlsym;
+    local:
+        *;
+};
+GLIBC_2.1 {
+    global:
+        dlopen;
+} GLIBC_2.0;

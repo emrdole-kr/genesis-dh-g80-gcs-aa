@@ -1,0 +1,46 @@
+# 안전장치 및 복구 가이드 (Safety & Recovery)
+
+이 프로젝트는 **벽돌 방지(Zero-Brick)** 를 최우선으로 설계되었습니다. `/boot`, BIOS, MICOM, I-BOX, 순정 `/app`, 순정 `BIN/APPNAVI`는 절대 수정하지 않습니다.
+
+## 1. 3중 안전장치
+
+### Layer 1: 1-Click 완전 삭제 (`UNINSTALL_GCS`)
+- SD 카드 최상위에 빈 파일 `UNINSTALL_GCS` (또는 `UNINSTALL_GCS.txt`)를 만들고 재부팅/리셋합니다.
+- `boot_hook.sh`가 `/etc/rc.d/rc.sysinit.dh_orig` 원본 백업으로 `/etc/rc.d/rc.sysinit`을 원자적으로 복원(`dash -n` 통과 후 `mv`, 즉시 `ro` 리마운트)하고 `/usr_data/dh_gcs_v1` 전체를 삭제합니다.
+- 완료 후 SD 카드에 `UNINSTALL_GCS_DONE.txt`가 생성되고 `UNINSTALL_GCS`는 `UNINSTALL_GCS.done`으로 이름이 바뀝니다.
+
+### Layer 2: 임시 순정 부팅 (`DISABLE_GCS`)
+- SD 카드 최상위에 빈 파일 `DISABLE_GCS` (또는 `DISABLE_GCS.txt`)를 만들고 재부팅/리셋합니다.
+- `/usr_data/dh_gcs_v1` 데이터를 유지한 채 오버레이만 건너뛰고 **100% 순정 DH**로 부팅됩니다.
+- 기존 `v1.0`/`v1.1` 설치 차량을 새 버전으로 업그레이드할 때도 이 스위치를 사용합니다.
+
+### Layer 3: 3-Strike 자동 부팅 루프 방지 (Watchdog)
+- `boot_hook.sh`는 부팅 시마다 `/usr_data/dh_gcs_v1/.boot_fail_count`를 1 증가시킵니다.
+- `post_boot.sh`가 부팅 후 +35초 시점에 `UIStateManagerDaemon`과 `dhavn_wm`이 정상 실행 중인지 확인하고, 정상이면 카운터를 `0`으로 리셋합니다.
+- 만약 3회 연속 정상 부팅에 실패하면 **4번째 부팅부터 자동으로 오버레이를 건너뛰고 순정 DH로 부팅**합니다.
+- 원인 해결 후 SD 카드 최상위에 빈 파일 `RESET_GCS_WATCHDOG`를 넣고 재부팅하면 카운터가 다시 `0`으로 초기화됩니다.
+
+## 2. 기존 `v1.0` / `v1.1` → 신규 버전 업그레이드 주의사항
+
+- G80 GCS(`DHPE`) UI 안에서는 `AppSettings_v11`이 순정 DH `E:\.lge.upgrade.xml` (`DH.KOR.SOP.10.065`)을 무시합니다.
+- 따라서 업그레이드할 때는 **반드시** SD 카드 최상위에 `INSTALL_GCS_V1` + `DISABLE_GCS`를 함께 두고 1회 리셋해 순정 DH로 부팅한 뒤 `[업데이트]` 버튼을 눌러야 합니다.
+- `install_gcs_v1.sh`는 재부팅 직전에 `DISABLE_GCS`를 자동으로 `DISABLE_GCS.done`으로 바꾸므로, 다음 부팅에서 즉시 최신 영구 오버레이로 부팅됩니다.
+
+## 3. 설치 시 안전 검증 절차 (`install_gcs_v1.sh`)
+1. **Step 0**: `/usr_data` 여유 공간 검사 (콜드 재설치 시 기존 `dh_gcs_v1` 회수 가능 용량 포함 최소 1.2 GB 확보)
+2. **Step 1**: 시스템 변경 **전** 20개 페이로드 전체 MD5 검증 (1개라도 실패 시 즉시 중단)
+3. **Step 2**: 격리 폴더(`/usr_data/dh_gcs_v1` 또는 실행 중 업데이트 시 `${OV}_new`)에 스테이징
+4. **Step 3**: 스테이징된 바이너리/설정 17개 항목 MD5 재검증
+5. **Step 4**: `boot_hook.sh`, `post_boot.sh`, `AppProjection` 래퍼, `AppNavi.wrap`에 `/bin/dash -n` 문법 검사
+6. **Step 5**: `/etc/rc.d/rc.sysinit`을 `.dh_orig`로 원본 백업(MD5 일치 확인) → 후보 파일 `dash -n` 검사 → 원자적 `mv` → 즉시 `mount -o remount,ro /`
+
+## 4. 콜드부팅 진단 로그 수집 (`GCS_DIAG`)
+SD 카드 최상위에 빈 파일 `GCS_DIAG`를 넣고 부팅하면, 부팅 후 약 35초 시점에 `proj_logs/v1_cold_boot_diag.txt` 파일에 다음 정보가 저장됩니다.
+- Watchdog 카운터, `/etc/version.txt`, `FreezeFB` 설정, 바인드 마운트 상태
+- 주요 프로세스 우선순위(`ni`) 및 실행 상태
+- `.real/AppProjection`, `libaa_hud_bridge.so`, `libnavi_tbt_guard.so`, `navi_real/AppNavi` MD5
+- 브릿지/가드 로그 앞 25줄 및 `AppStandBy`/`AppCamera` 로고 로그
+
+## 5. 콜드부팅 블루링크 로고가 유지되는 이유
+실차 진단(`v1_cold_boot_diag.txt`) 결과, Xorg 초기화 완료 직후 41ms 만에 주의문 화면(`EVT_AGREE_SHOW_OSD`)이 표시됩니다. 부팅 초기(0~21초)의 블루링크 로고는 **2014 DH SPI Flash BIOS**에 구워져 있으며(`Quickboot=1` + `SeamlessModeset=1`), Zero-Brick 원칙상 BIOS 영역을 건드리지 않기 위해 의도적으로 유지합니다.
+`dh18my_logo_connected.png` 로고는 `AppStandBy`(예: AV 전원 OFF 대기화면 등)에서 사용됩니다.

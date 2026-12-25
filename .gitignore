@@ -1,0 +1,40 @@
+# Build outputs & working directories
+sd_output/
+work/
+build/
+dist/
+out/
+
+# Proprietary OEM firmware / archives / binaries (NEVER commit!)
+*.tar
+*.tar.gz
+*.tar.xz
+*.zip
+*.img
+*.ext4
+*.keystore
+*.pdf
+*.so
+*.so.*
+*.o
+*.a
+GENESIS_*/
+AppUpgrade.oem
+DecryptToFile
+DecryptToPIPE
+
+# Test binaries
+src/hud_bridge/test_bridge_harness
+src/hud_bridge/test_bridge_real_dbus
+src/hud_bridge/test_guard_harness
+src/hud_bridge/test_guard_real_dbus
+src/hud_bridge/test_guard_real_dbus_filter
+
+# Python / OS / Logs
+__pycache__/
+*.py[cod]
+*.log
+*.txt.bak
+.DS_Store
+Thumbs.db
+desktop.ini
