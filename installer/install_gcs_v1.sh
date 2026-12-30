@@ -1,5 +1,5 @@
 #!/bin/sh
-# Genesis DH -> G80 2018 GCS (DH18MY) Release v1.1 Reusable Persistent Installer
+# Genesis DH -> G80 2018 GCS (DH18MY) Release v1.2.3 Reusable Persistent Installer
 # - Reusable on BOTH bench unit & real car (does NOT rename/delete INSTALL_GCS_V1!)
 # - Installs into isolated /usr_data/dh_gcs_v1 (does NOT touch sibling /usr_data/dh_proj_overlay!)
 # - Unifies ALL boot/standby/camera logo PNGs + FreezeFB=0 xorg.conf overlay for G80 2018 GCS boot logo
@@ -39,7 +39,7 @@ log() {
 
 : > "$REPORT" 2>/dev/null || true
 log "=========================================="
-log "DH -> G80 2018 GCS Release v1.1 INSTALLER"
+log "DH -> G80 2018 GCS Release v1.2.3 INSTALLER"
 log "Time: $(date)"
 log "PID: $$ OUTBASE: $OUTBASE"
 log "=========================================="
@@ -84,9 +84,9 @@ verify_md5 "$OUTBASE/g80_overlay.tar" "$MD5_G80_OVERLAY_TAR" || FAIL=1
 verify_md5 "$OUTBASE/g80_patch_v3.tar" "$MD5_G80_PATCH_V3_TAR" || FAIL=1
 verify_md5 "$OUTBASE/g80_manual_v16.tar" "$MD5_G80_MANUAL_TAR" || FAIL=1
 verify_md5 "$OUTBASE/g80_18_upgrade.xml" "a2d1f949c34a4f6dda7fd38ad277fcc5" || FAIL=1
-verify_md5 "$OUTBASE/UIStateManagerDaemon_v28" "f663b2f20b7b9cd1309d459e58469df1" || FAIL=1
+verify_md5 "$OUTBASE/UIStateManagerDaemon_v30" "6c49c3291ef54c2b90faf5bda43fee4c" || FAIL=1
 verify_md5 "$OUTBASE/AppProjection_v28" "2a61bce14aac410c39f15613db618553" || FAIL=1
-verify_md5 "$OUTBASE/APPNAVI_v24" "f346209069c989cb18074f8ab30faaa6" || FAIL=1
+verify_md5 "$OUTBASE/APPNAVI_v25" "8ba762748e8555956bbe26e59bf5f062" || FAIL=1
 verify_md5 "$OUTBASE/dhavn_wm_v18" "7d93af85176189736851bfcac8a7af7a" || FAIL=1
 verify_md5 "$OUTBASE/AppSettings_v11" "78dd89d65b1bd67bc5bb28b70ecb48d3" || FAIL=1
 verify_md5 "$OUTBASE/AppHomeMenu_v11" "7c0777dfa50725bdf30846574918b866" || FAIL=1
@@ -96,8 +96,8 @@ verify_md5 "$OUTBASE/libqmlstatusbarplugin_v13.so" "9b985995dc368083332c05eae58e
 verify_md5 "$OUTBASE/liblinux-head-unit_v21.so" "472f05d099cbf61c70d4513d596cbf49" || FAIL=1
 verify_md5 "$OUTBASE/libAAPMediaFramework_v21.so" "39557e489e5bffa344d69e2378910364" || FAIL=1
 verify_md5 "$OUTBASE/libiPodController_v6.so" "c0e1a1d757be549b776a83a2f260971b" || FAIL=1
-verify_md5 "$OUTBASE/librpmclient_v17.so" "b6dc874e65ff01ffb5cd8efa24885625" || FAIL=1
-verify_md5 "$OUTBASE/asound_v26.conf" "1e3ca2e73d31e4b52d2ad242e5e5ec03" || FAIL=1
+verify_md5 "$OUTBASE/librpmclient_v18.so" "dcfb9eff6aebd645076c22f3f6664609" || FAIL=1
+verify_md5 "$OUTBASE/asound_v27.conf" "ce18a5e061447588917aeaf47051ee42" || FAIL=1
 verify_md5 "$OUTBASE/libaa_hud_bridge.so" "$MD5_AA_HUD_BRIDGE_SO" || FAIL=1
 verify_md5 "$OUTBASE/libnavi_tbt_guard.so" "$MD5_NAVI_TBT_GUARD_SO" || FAIL=1
 
@@ -126,6 +126,8 @@ if [ "$ALREADY_MOUNTED" -eq 1 ]; then
         [ -d "$OV/qt4_imports" ] && cp -a "$OV/qt4_imports/." "$TARGET/qt4_imports/" 2>&1
         [ -d "$OV/g80_src" ] && cp -a "$OV/g80_src/." "$TARGET/g80_src/" 2>&1
         [ -d "$OV/extra_libs" ] && cp -a "$OV/extra_libs/." "$TARGET/extra_libs/" 2>&1
+        [ -f "$OV/aa_vol.conf" ] && cp -pf "$OV/aa_vol.conf" "$TARGET/aa_vol.conf" 2>/dev/null || true
+        [ -f "$OV/aa_dpi.conf" ] && cp -pf "$OV/aa_dpi.conf" "$TARGET/aa_dpi.conf" 2>/dev/null || true
     else
         log "FATAL: /app is currently bind-mounted from a live test session (not $OV)."
         log "Please power-cycle (cut B+ or reset) to stock DH first, then press Update to install v1.0.1."
@@ -171,10 +173,10 @@ chmod 755 "$TARGET/app/bin/AppUserManual" 2>/dev/null || true
 chmod -R a+rX "$TARGET/app/share/AppUserManual" 2>/dev/null || true
 rm -rf "$TARGET/g80_manual"
 
-# Step 2f: Install ALL verified v28 + v46 patched binaries, wrappers, libraries & configs
-log "  2f: Installing verified v28 + v46 binaries, wrappers, libraries & configs..."
+# Step 2f: Install ALL verified v30 + v50 patched binaries, wrappers, libraries & configs
+log "  2f: Installing verified v30 + v50 binaries, wrappers, libraries & configs..."
 mkdir -p "$TARGET/app/bin/.real" "$TARGET/navi_real"
-cp -f "$OUTBASE/UIStateManagerDaemon_v28"     "$TARGET/app/bin/UIStateManagerDaemon"
+cp -f "$OUTBASE/UIStateManagerDaemon_v30"     "$TARGET/app/bin/UIStateManagerDaemon"
 cp -f "$OUTBASE/AppProjection_v28"            "$TARGET/app/bin/.real/AppProjection"
 rm -f "$TARGET/app/bin/AppProjection"
 cat > "$TARGET/app/bin/AppProjection" << 'EOF_APW'
@@ -187,19 +189,45 @@ cp -f "$OUTBASE/AppHomeMenu_v11"              "$TARGET/app/bin/AppHomeMenu"
 cp -f "$OUTBASE/AppBtPhone_v11"               "$TARGET/app/bin/AppBtPhone"
 cp -f "$OUTBASE/AppStandBy_v11"               "$TARGET/app/bin/AppStandBy"
 cp -f "$OUTBASE/dhavn_wm_v18"                 "$TARGET/usr_sbin/dhavn_wm"
-cp -f "$OUTBASE/APPNAVI_v24"                  "$TARGET/navi_real/AppNavi"
-cp -f "$OUTBASE/APPNAVI_v24"                  "$TARGET/APPNAVI"
-cat > "$TARGET/AppNavi.wrap" << 'EOF_NAVW'
+cp -f "$OUTBASE/APPNAVI_v25"                  "$TARGET/navi_real/AppNavi"
+cp -f "$OUTBASE/APPNAVI_v25"                  "$TARGET/APPNAVI"
+rm -f "$TARGET/app/bin/AppNavi"
+cat > "$TARGET/app/bin/AppNavi" << 'EOF_NAVW'
 #!/bin/sh
 export LD_PRELOAD=/app/lib/libnavi_tbt_guard.so
 exec /usr_data/dh_gcs_v1/navi_real/AppNavi "$@"
 EOF_NAVW
+rm -f "$TARGET/AppNavi.wrap"
+# Remove any stale /app/bin/mdnsd (post_boot.sh launches mdnsd once; /app/bin/mdnsd triggers UISH 30ms respawn loop)
+rm -f "$TARGET/app/bin/mdnsd"
 cp -f "$OUTBASE/libaa_hud_bridge.so"          "$TARGET/app/lib/libaa_hud_bridge.so"
 cp -f "$OUTBASE/libnavi_tbt_guard.so"         "$TARGET/app/lib/libnavi_tbt_guard.so"
 cp -f "$OUTBASE/liblinux-head-unit_v21.so"    "$TARGET/app/lib/liblinux-head-unit.so"
 cp -f "$OUTBASE/libAAPMediaFramework_v21.so"  "$TARGET/app/lib/libAAPMediaFramework.so"
-cp -f "$OUTBASE/libiPodController_v6.so"      "$TARGET/app/lib/libiPodController.so.1.0.0"
-cp -f "$OUTBASE/librpmclient_v17.so"          "$TARGET/app/lib/librpmclient.so.1.0.0"
+HW_VER=$(dmesg 2>/dev/null | sed -n 's/.*DH-AVN HW version : 0x\([0-9a-fA-F]*\).*/\1/p' | tail -n 1)
+USE_STOCK_IPOD=0
+case "$HW_VER" in
+    0b|0B|0c|0C|0d|0D|0e|0E|0f|0F|[1-9a-fA-F][0-9a-fA-F]) USE_STOCK_IPOD=1 ;;
+esac
+WANT_IPOD_MD5="c0e1a1d757be549b776a83a2f260971b"
+if [ "$USE_STOCK_IPOD" -eq 1 ]; then
+    rm -rf "$TARGET/.ipod_tmp"
+    mkdir -p "$TARGET/.ipod_tmp"
+    tar -xmf "$OUTBASE/g80_overlay.tar" -C "$TARGET/.ipod_tmp" app/lib/libiPodController.so.1.0.0 2>/dev/null || true
+    if [ -f "$TARGET/.ipod_tmp/app/lib/libiPodController.so.1.0.0" ]; then
+        cp -f "$TARGET/.ipod_tmp/app/lib/libiPodController.so.1.0.0" "$TARGET/app/lib/libiPodController.so.1.0.0"
+        WANT_IPOD_MD5="91eef39b38e0b51b8431aaf6f93c1ebb"
+        log "  2015+ DH (HW 0x$HW_VER): using stock G80 libiPodController.so.1.0.0 for native CarPlay/iPod"
+    else
+        cp -f "$OUTBASE/libiPodController_v6.so" "$TARGET/app/lib/libiPodController.so.1.0.0"
+        log "  WARNING: failed to extract stock libiPodController.so.1.0.0; falling back to v6"
+    fi
+    rm -rf "$TARGET/.ipod_tmp"
+else
+    cp -f "$OUTBASE/libiPodController_v6.so" "$TARGET/app/lib/libiPodController.so.1.0.0"
+    log "  2014 DH (HW 0x${HW_VER:-unknown}): using libiPodController_v6.so"
+fi
+cp -f "$OUTBASE/librpmclient_v18.so"          "$TARGET/app/lib/librpmclient.so.1.0.0"
 ln -sf librpmclient.so.1.0.0                  "$TARGET/app/lib/librpmclient.so.1.0"
 ln -sf librpmclient.so.1.0.0                  "$TARGET/app/lib/librpmclient.so.1"
 
@@ -213,7 +241,7 @@ cp -f "$OUTBASE/libqmlstatusbarplugin_v13.so" "$TARGET/app/lib/libqmlstatusbarpl
 cp -f "$OUTBASE/libqmlstatusbarplugin_v13.so" "$TARGET/qt4_imports/QmlStatusBar/libqmlstatusbarplugin.so"
 
 mkdir -p "$TARGET/g80_src/etc"
-cp -f "$OUTBASE/asound_v26.conf"              "$TARGET/g80_src/etc/asound.conf"
+cp -f "$OUTBASE/asound_v27.conf"              "$TARGET/g80_src/etc/asound.conf"
 cp -f "$OUTBASE/g80_18_upgrade.xml"           "$TARGET/g80_src/etc/.lge.upgrade.xml"
 
 # Optional persisted Android Auto DPI config (overridden dynamically by /navi/AA_DPI.txt if present)
@@ -257,7 +285,7 @@ else
 fi
 
 # Permissions
-chmod 755 "$TARGET" "$TARGET/app/bin/.real" "$TARGET/navi_real" "$TARGET/app/bin/"* "$TARGET/app/bin/.real/AppProjection" "$TARGET/navi_real/AppNavi" "$TARGET/usr_sbin/"* "$TARGET/g80_src/usr_sbin/"* "$TARGET/APPNAVI" "$TARGET/AppNavi.wrap" 2>/dev/null || true
+chmod 755 "$TARGET" "$TARGET/app/bin/.real" "$TARGET/navi_real" "$TARGET/app/bin/"* "$TARGET/app/bin/.real/AppProjection" "$TARGET/navi_real/AppNavi" "$TARGET/usr_sbin/"* "$TARGET/g80_src/usr_sbin/"* "$TARGET/APPNAVI" 2>/dev/null || true
 chmod 755 "$TARGET/app/lib/"*.so* "$TARGET/extra_libs/"*.so* "$TARGET/qt4_imports/QmlStatusBar/"*.so* 2>/dev/null || true
 chmod 755 "$TARGET/app/lib/libaa_hud_bridge.so" "$TARGET/app/lib/libnavi_tbt_guard.so" 2>/dev/null || true
 chmod 644 "$TARGET/g80_src/etc/"* 2>/dev/null || true
@@ -276,10 +304,10 @@ rm -rf "$TARGET/g80_src/app/share" "$TARGET/g80_src/app/bin" "$TARGET/g80_src/qm
 # Step 3: Post-stage MD5 verification inside $TARGET
 log "Step 3: Verifying staged files inside $TARGET..."
 PFAIL=0
-verify_md5 "$TARGET/app/bin/UIStateManagerDaemon"      "f663b2f20b7b9cd1309d459e58469df1" || PFAIL=1
+verify_md5 "$TARGET/app/bin/UIStateManagerDaemon"      "6c49c3291ef54c2b90faf5bda43fee4c" || PFAIL=1
 verify_md5 "$TARGET/app/bin/.real/AppProjection"       "2a61bce14aac410c39f15613db618553" || PFAIL=1
-verify_md5 "$TARGET/navi_real/AppNavi"                 "f346209069c989cb18074f8ab30faaa6" || PFAIL=1
-verify_md5 "$TARGET/APPNAVI"                           "f346209069c989cb18074f8ab30faaa6" || PFAIL=1
+verify_md5 "$TARGET/navi_real/AppNavi"                 "8ba762748e8555956bbe26e59bf5f062" || PFAIL=1
+verify_md5 "$TARGET/APPNAVI"                           "8ba762748e8555956bbe26e59bf5f062" || PFAIL=1
 verify_md5 "$TARGET/app/lib/libaa_hud_bridge.so"       "$MD5_AA_HUD_BRIDGE_SO" || PFAIL=1
 verify_md5 "$TARGET/app/lib/libnavi_tbt_guard.so"      "$MD5_NAVI_TBT_GUARD_SO" || PFAIL=1
 verify_md5 "$TARGET/usr_sbin/dhavn_wm"                 "7d93af85176189736851bfcac8a7af7a" || PFAIL=1
@@ -290,9 +318,9 @@ verify_md5 "$TARGET/app/bin/AppStandBy"                "843e3562b38ef187c4120ef5
 verify_md5 "$TARGET/extra_libs/libqmlstatusbarplugin.so" "9b985995dc368083332c05eae58efde0" || PFAIL=1
 verify_md5 "$TARGET/app/lib/liblinux-head-unit.so"     "472f05d099cbf61c70d4513d596cbf49" || PFAIL=1
 verify_md5 "$TARGET/app/lib/libAAPMediaFramework.so"   "39557e489e5bffa344d69e2378910364" || PFAIL=1
-verify_md5 "$TARGET/app/lib/libiPodController.so.1.0.0" "c0e1a1d757be549b776a83a2f260971b" || PFAIL=1
-verify_md5 "$TARGET/app/lib/librpmclient.so.1.0.0"     "b6dc874e65ff01ffb5cd8efa24885625" || PFAIL=1
-verify_md5 "$TARGET/g80_src/etc/asound.conf"           "1e3ca2e73d31e4b52d2ad242e5e5ec03" || PFAIL=1
+verify_md5 "$TARGET/app/lib/libiPodController.so.1.0.0" "$WANT_IPOD_MD5" || PFAIL=1
+verify_md5 "$TARGET/app/lib/librpmclient.so.1.0.0"     "dcfb9eff6aebd645076c22f3f6664609" || PFAIL=1
+verify_md5 "$TARGET/g80_src/etc/asound.conf"           "ce18a5e061447588917aeaf47051ee42" || PFAIL=1
 
 if [ "$PFAIL" -ne 0 ]; then
     log "FATAL: Post-stage verification FAILED! Cleaning up $TARGET and aborting BEFORE touching rc.sysinit."
@@ -317,7 +345,7 @@ chmod 755 "$TARGET/boot_hook.sh" "$TARGET/post_boot.sh"
 if ! /bin/dash -n "$TARGET/boot_hook.sh" 2>&1 || \
    ! /bin/dash -n "$TARGET/post_boot.sh" 2>&1 || \
    ! /bin/dash -n "$TARGET/app/bin/AppProjection" 2>&1 || \
-   ! /bin/dash -n "$TARGET/AppNavi.wrap" 2>&1; then
+   ! /bin/dash -n "$TARGET/app/bin/AppNavi" 2>&1; then
     log "FATAL: /bin/dash -n syntax check FAILED on boot/wrapper scripts! Aborting."
     rm -rf "$TARGET"
     sync
@@ -325,7 +353,7 @@ if ! /bin/dash -n "$TARGET/boot_hook.sh" 2>&1 || \
 fi
 
 echo "0" > "$TARGET/.boot_fail_count"
-echo "v1.1_v48_$(date +%Y%m%d_%H%M%S)" > "$TARGET/.ready_v1"
+echo "v1.2.3_v50_$(date +%Y%m%d_%H%M%S)" > "$TARGET/.ready_v1"
 sync
 log "Step 4: boot_hook.sh, post_boot.sh & wrappers syntax-checked and ready!"
 
@@ -410,7 +438,7 @@ for df in "$OUTBASE/DISABLE_GCS" "$OUTBASE/DISABLE_GCS.txt" "$OUTBASE/DISABLE_GC
 done
 
 log "=========================================="
-log "SUCCESS! DH -> G80 2018 GCS Release v1.1 INSTALLED!"
+log "SUCCESS! DH -> G80 2018 GCS Release v1.2.3 INSTALLED!"
 log "Gracefully stopping AppNavi and rebooting into G80 2018 GCS..."
 log "=========================================="
 sync

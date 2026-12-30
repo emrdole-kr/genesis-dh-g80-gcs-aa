@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import os
 import queue
+import re
 import subprocess
 import sys
 import threading
@@ -25,9 +26,9 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from build_sd_native import run_build  # noqa: E402
-from collect_logs import collect_bug_report_zip, create_gcs_diag_marker  # noqa: E402
+from collect_logs import check_sd_card, collect_bug_report_zip, create_gcs_diag_marker  # noqa: E402
 
-APP_TITLE = "Genesis DH → G80 2018 GCS + Android Auto SD Builder (v1.2.2)"
+APP_TITLE = "Genesis DH → G80 2018 GCS + Android Auto SD Builder (v1.2.3)"
 GITHUB_ISSUES_URL = "https://github.com/emrdole-kr/genesis-dh-g80-gcs-aa/issues/new/choose"
 
 DPI_PRESETS: list[tuple[str, int | None]] = [
@@ -156,8 +157,9 @@ class BuilderApp(tk.Tk):
         self.log_box.pack(fill="both", expand=True)
 
         # Section 4: Bug Report & Diagnostic Logs
-        f4 = ttk.LabelFrame(container, text="4. 버그 제보 및 진단 로그 (선택)", padding=8)
+        f4 = ttk.LabelFrame(container, text="4. SD 점검 · 버그 제보 및 진단 로그 (선택)", padding=8)
         f4.pack(fill="x", pady=(8, 0))
+        ttk.Button(f4, text="SD 카드 점검", command=self._check_sd_card).pack(side="left", padx=(0, 8))
         ttk.Button(f4, text="SD에 GCS_DIAG 만들기", command=self._create_diag_marker).pack(side="left")
         ttk.Button(f4, text="버그 로그 묶기 (.zip)", command=self._collect_logs).pack(side="left", padx=8)
         ttk.Button(f4, text="GitHub 버그 제보 열기", command=lambda: webbrowser.open(GITHUB_ISSUES_URL)).pack(side="left")
@@ -174,6 +176,18 @@ class BuilderApp(tk.Tk):
         chosen = filedialog.askdirectory(title="SD 카드 패키지 출력 폴더 선택")
         if chosen:
             self.out_var.set(chosen)
+
+    def _check_sd_card(self) -> None:
+        sd = filedialog.askdirectory(title="점검할 Genesis DH SD 카드 최상위 폴더 선택")
+        if not sd:
+            return
+        ok, lines = check_sd_card(Path(sd))
+        report = "\n".join(lines)
+        self._append_log("[SD CHECK]\n" + report)
+        if ok:
+            messagebox.showinfo("SD 카드 점검 정상", report)
+        else:
+            messagebox.showwarning("SD 카드 점검 주의/오류", report)
 
     def _create_diag_marker(self) -> None:
         sd = filedialog.askdirectory(title="GCS_DIAG 파일을 만들 SD 카드 최상위 폴더 선택")
@@ -256,6 +270,18 @@ class BuilderApp(tk.Tk):
         except Exception as exc:
             messagebox.showerror("DPI 오류", str(exc))
             return
+
+        out_path = Path(out_str)
+        if (out_path / "HU" / "images" / "NP" / "rootfs.img").is_file() and (out_path / ".lge.upgrade.xml").is_file():
+            xml_txt = (out_path / ".lge.upgrade.xml").read_text(encoding="utf-8", errors="replace")
+            if re.search(r"<version>\s*DHPE\.", xml_txt, re.IGNORECASE):
+                messagebox.showerror(
+                    "출력 폴더 확인 필요",
+                    "선택한 출력 폴더는 공식 G80 2018 (DHPE) 펌웨어 폴더로 보입니다.\n\n"
+                    "G80 2018 펌웨어 폴더나 차량 SD 카드에 직접 덮어쓰지 말고,\n"
+                    "빈 sd_output 폴더를 출력 위치로 지정해 주세요.",
+                )
+                return
 
         self._running = True
         self.build_btn.configure(state="disabled")

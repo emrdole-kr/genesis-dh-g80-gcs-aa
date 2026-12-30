@@ -403,7 +403,7 @@ def apply_asound_patch(stock_asound: Path, asound_rules: dict, out_dir: Path) ->
     got_md5 = md5_bytes(raw)
     got_sha = sha256_bytes(raw)
     if got_md5 != asound_rules["patched_md5"] or got_sha != asound_rules["patched_sha256"]:
-        raise RuntimeError(f"asound_v26.conf hash mismatch (got {got_md5}, want {asound_rules['patched_md5']})")
+        raise RuntimeError(f"{asound_rules['output_name']} hash mismatch (got {got_md5}, want {asound_rules['patched_md5']})")
 
     out_path = out_dir / asound_rules["output_name"]
     out_path.write_bytes(raw)
@@ -540,12 +540,14 @@ def render_install_scripts(
     elif dpi_path.exists():
         dpi_path.unlink()
     (out_dir / "HOW_TO_INSTALL.txt").write_text(
-        "Genesis DH (DIS 2.0) -> G80 2018 GCS + Android Auto (v1.1)\n"
-        "===========================================================\n"
+        "Genesis DH (DIS 2.0) -> G80 2018 GCS + Android Auto (v1.2.3)\n"
+        "=============================================================\n"
         "1. Copy ALL files in this folder to the root of your Genesis DH SD card\n"
-        "   (Keep your existing map data & stock BIN/APPNAVI intact!).\n"
-        "   * If upgrading from an existing v1.0/v1.1 install, also create an empty\n"
-        "     file named DISABLE_GCS on the SD card root and reboot once first.\n"
+        "   (Keep your existing map data & stock BIN/APPNAVI/LIB intact!).\n"
+        "   * All Genesis DH map versions are supported automatically.\n"
+        "   * If upgrading from v1.0-v1.2.2, also create an empty file named\n"
+        "     DISABLE_GCS on the SD card root and reboot once first.\n"
+        "     (Upgrades from v1.2.3+ do NOT need DISABLE_GCS!)\n"
         "2. Insert the SD card and press:\n"
         "   [Settings -> General -> SW Info/Update -> Update]\n"
         "3. Wait for installation and automatic reboot into G80 2018 GCS + AA.\n"

@@ -10,7 +10,7 @@ Open-source, **DMCA-safe** persistent overlay installer, native C HUD/cluster br
 
 ---
 
-## 주요 기능 (Release `v1.2.2`)
+## 주요 기능 (Release `v1.2.3`)
 
 - **Windows 1-Click GUI 빌더 (`GenesisDH_Builder.exe` — WSL/터미널 불필요)**
   - 순수 Python 기반 LGU RSA+AES 복호화 + Partclone v1 + 읽기 전용 Ext4 파서 (`tools/native_extractor.py`)
@@ -23,8 +23,10 @@ Open-source, **DMCA-safe** persistent overlay installer, native C HUD/cluster br
   - 홈 메뉴, 설정, 블루투스 전화, 대기화면(GCS 로고), 상단 상태바, G80 2018 전자매뉴얼
   - 드라이브 모드 변경 팝업은 DH 순정 차량 그래픽 유지 + G80 텍스트 색상 적용
 - **Android Auto (폰 프로젝션) 활성화 및 안정화**
-  - 오디오 라우팅 (`asound.conf` `softvol2` → `plug`, `ipc_perm 0666`, 무음 keepalive로 연결 잡음 억제)
-  - 볼륨 라벨 정합화 (`librpmclient` 교차 프로세스 상태 공유)
+  - 오디오·음량 연동 (`asound_v27.conf` ALSA `softvol` AA/CarPlay 음량 균형 + 사운드 설정 슬라이더 실시간 연동·표시값 유지, 무음 keepalive로 연결 잡음 억제)
+  - 볼륨 라벨 정합화 및 내비게이션 `안내 효과음`(`0x70`/`0x71`) 정상 조절 (`librpmclient_v18.so`)
+  - 순정 내비 SD 카드 오류 근본 해결 (`libnavi_tbt_guard.so` v49) & `v1.2.3+` `DISABLE_GCS` 없는 업데이트 및 부팅 자동 업데이트 팝업 차단 (`UIStateManagerDaemon_v30`)
+  - 고속도로 안전구간 자동감속(SCC) 트리거 복구 (`APPNAVI_v25`), 2015 DH CarPlay 홈 아이콘/라이브러리 호환성 개선 & `mdnsd` CPU 스핀 루프 제거
   - 반응속도 개선 (포그라운드 균등 우선순위 `-5`), 자동재생/일시정지 및 곡 변경 알림 안정화
   - 룸미러 버튼, 내비게이션 프레임 유지, USB/SD 분리 안정성 패치
 - **Android Auto 길안내 → 계기판 / HUD TBT 연동 (`libaa_hud_bridge.so` + `libnavi_tbt_guard.so`)**
@@ -44,7 +46,7 @@ Open-source, **DMCA-safe** persistent overlay installer, native C HUD/cluster br
 
 ## 지원 대상
 
-- **대상 차량**: 2014–2015 Genesis DH (DIS 2.0, `HW 0x0a`, Linux 2.6.37 i386, `GLIBC 2.4`)
+- **대상 차량**: 2014–2015 Genesis DH (DIS 2.0, `HW 0x0a` / `0x0b`, Linux 2.6.37 i386, `GLIBC 2.4`)
 - **필요한 공식 펌웨어 (사용자 직접 다운로드)**:
   - **2018 G80 (`GENESIS_G80_2018_DIS_GCS`)** — 현대자동차 내비게이션 업데이터 공식 배포본
   - *(설치 시 차량의 기존 DH 순정 SD 카드 맵 데이터와 순정 `BIN/APPNAVI`는 그대로 유지하세요)*
@@ -116,18 +118,22 @@ sudo apt install -y libdbus-1-3:i386
 
 ## 차량 설치 및 업그레이드 방법
 
+> **⚠️ 주의 (SD 카드 오류 방지)**  
+> 현대자동차 내비게이션 업데이터에서 **`GENESIS_G80_2018_DIS_GCS`를 차량용 DH SD 카드에 직접 다운로드하지 마세요!**  
+> 반드시 **PC의 별도 폴더**에 다운로드한 뒤, 차량 SD 카드의 순정 `BIN`, `LIB`, `DATA`, `.lge.upgrade.xml`(`DH.KOR...`)을 유지한 채 `sd_output/` 파일만 최상위에 복사해야 합니다. (`GenesisDH_Builder.exe`의 **`[SD 카드 점검]`** 버튼으로 사전 확인 가능)
+
 ### 1. 순정 DH 차량 최초 설치
 1. `sd_output/` 안의 **모든 파일**을 기존 DH SD 카드 최상위(루트)에 복사합니다.  
-   *(기존 지도 데이터와 순정 `BIN/APPNAVI`는 절대 삭제하지 마세요.)*
+   *(기존 지도 데이터와 순정 `BIN/APPNAVI`, `LIB`는 절대 삭제하지 마세요. 모든 DH 맵 버전을 자동 지원합니다.)*
 2. 차량에 SD 카드를 삽입하고 `[설정 → 일반 → SW 정보/업데이트 → 업데이트]`를 누릅니다.
 3. 설치와 자동 재부팅이 완료되면 G80 2018 GCS UI와 Android Auto가 바로 동작합니다.
 
-### 2. 기존 `v1.0` / `v1.1` 설치 차량 업그레이드
-GCS `DHPE` UI의 `AppSettings`는 순정 DH `.lge.upgrade.xml`을 무시하므로 아래 순서로 진행합니다.
+### 2. 기존 `v1.0` ~ `v1.2.2` 설치 차량 업그레이드
+이전 버전(`v1.0`–`v1.2.2`)의 `UIStateManagerDaemon`은 순정 DH `.lge.upgrade.xml`을 거부하므로 이번 1회만 아래 순서로 진행합니다. (`v1.2.3` 이후 버전부터는 `DISABLE_GCS` 없이 바로 업데이트됩니다.)
 1. SD 카드 최상위에 `sd_output/`의 모든 파일과 함께 빈 파일 **`DISABLE_GCS`** 를 만듭니다.
 2. 1회 리셋/재부팅하면 순정 DH로 부팅됩니다.
 3. `[설정 → 일반 → SW 정보/업데이트 → 업데이트]`를 누릅니다.
-4. 설치기(`install_gcs_v1.sh`)가 자동으로 `DISABLE_GCS`를 `DISABLE_GCS.done`으로 해제하고 **영구 `v1.1`** 로 재부팅합니다.
+4. 설치기(`install_gcs_v1.sh`)가 자동으로 `DISABLE_GCS`를 `DISABLE_GCS.done`으로 해제하고 **영구 `v1.2.3`** 로 재부팅합니다.
 
 ---
 
